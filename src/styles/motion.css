@@ -1,0 +1,322 @@
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: fade 0.17s ease reverse;
+}
+::view-transition-new(root) {
+  animation: fade 0.32s ease;
+}
+.animated {
+  scroll-behavior: smooth;
+}
+.animated .moon img {
+  animation: rise 1.8s cubic-bezier(0.2, 0.65, 0.2, 1) both;
+}
+.animated .scene .portrait {
+  animation: portrait 1.35s 0.17s both;
+}
+.animated .hello,
+.animated .intro h1,
+.animated .titles,
+.animated .bio,
+.animated .intro .actions,
+.animated .social,
+.animated .detail,
+.animated .open,
+.animated details[open] div a {
+  animation: enter 0.65s backwards;
+}
+.animated .intro h1 {
+  animation-delay: 0.11s;
+}
+.animated .titles {
+  animation-delay: 0.22s;
+}
+.animated .bio {
+  animation-delay: 0.32s;
+}
+.animated .intro .actions,
+.animated .social {
+  animation-delay: 0.4s;
+}
+.animated .sky {
+  animation: drift 28s ease-in-out infinite alternate;
+}
+.animated .star {
+  animation: pulse 3s infinite alternate;
+}
+.animated .embers i {
+  animation-name: float;
+  animation-duration: 8s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.animated [data-reveal]:not(.visible):not(:focus-within) {
+  opacity: 0;
+  transform: translateY(26px);
+}
+.animated [data-reveal].visible {
+  transition:
+    opacity 0.62s,
+    transform 0.62s;
+}
+.animated footer > a:hover svg,
+.animated .disciplines a:hover svg:first-child,
+.animated .tile:is(:hover, :focus-visible) svg,
+.animated :is(.facts, .social) a:hover svg {
+  animation: hop 0.6s;
+}
+.animated .tile:nth-child(2):hover svg,
+.animated .social a:nth-child(2):hover svg {
+  animation: sway 0.6s;
+}
+.animated .tile:nth-child(3):hover svg,
+.animated dialog button:hover svg,
+.animated .social a:nth-child(3):hover svg {
+  animation: tilt 0.6s;
+}
+.animated .tile:nth-child(4):hover svg,
+.animated .thumb:hover svg,
+.animated .disciplines a:hover svg:last-child,
+.animated .social a:nth-child(4):hover svg {
+  animation: fly 0.6s;
+}
+.animated .tile:nth-child(5):hover svg,
+.animated .menu:hover svg {
+  animation: shake 0.5s;
+}
+.animated .tile:nth-child(6):hover svg,
+.animated .motion:hover svg,
+.animated .editor a:hover svg {
+  animation: flash 0.7s;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(68%) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes portrait {
+  from {
+    opacity: 0;
+    transform: translateY(13%);
+    clip-path: inset(95% 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.01);
+  }
+  to {
+    transform: scale(1.045) translateX(-1%);
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes float {
+  0% {
+    opacity: 0;
+    transform: translateY(45px);
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(26px, -52px);
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-5px) scale(1.1);
+  }
+}
+@keyframes sway {
+  25% {
+    transform: translate(-4px);
+  }
+  75% {
+    transform: translate(4px);
+  }
+}
+@keyframes tilt {
+  50% {
+    transform: rotate(-15deg) scale(1.1);
+  }
+}
+@keyframes fly {
+  50% {
+    transform: translate(4px, -5px) rotate(10deg);
+  }
+}
+@keyframes shake {
+  25%,
+  75% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes flash {
+  50% {
+    filter: drop-shadow(0 0 12px #ff002b) brightness(1.4);
+  }
+}
+.paused * {
+  transition: none !important;
+}
+.paused::view-transition-group(*),
+.paused::view-transition-old(*),
+.paused::view-transition-new(*) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  * {
+    transition: none !important;
+  }
+}
+.embers i:nth-child(1) {
+  top: 41%;
+  left: 17%;
+  animation-delay: -0.61s;
+}
+.embers i:nth-child(2) {
+  top: 82%;
+  left: 34%;
+  animation-delay: -1.22s;
+}
+.embers i:nth-child(3) {
+  top: 27%;
+  left: 51%;
+  animation-delay: -1.83s;
+}
+.embers i:nth-child(4) {
+  top: 68%;
+  left: 68%;
+  animation-delay: -2.44s;
+}
+.embers i:nth-child(5) {
+  top: 13%;
+  left: 85%;
+  animation-delay: -3.05s;
+}
+.embers i:nth-child(6) {
+  top: 54%;
+  left: 4%;
+  animation-delay: -3.66s;
+}
+.embers i:nth-child(7) {
+  top: 95%;
+  left: 21%;
+  animation-delay: -4.27s;
+}
+.embers i:nth-child(8) {
+  top: 40%;
+  left: 38%;
+  animation-delay: -4.88s;
+}
+.embers i:nth-child(9) {
+  top: 81%;
+  left: 55%;
+  animation-delay: -5.49s;
+}
+.embers i:nth-child(10) {
+  top: 26%;
+  left: 72%;
+  animation-delay: -6.1s;
+}
+.embers i:nth-child(11) {
+  top: 67%;
+  left: 89%;
+  animation-delay: -6.71s;
+}
+.embers i:nth-child(12) {
+  top: 12%;
+  left: 8%;
+  animation-delay: -7.32s;
+}
+.embers i:nth-child(13) {
+  top: 53%;
+  left: 25%;
+  animation-delay: -7.93s;
+}
+.embers i:nth-child(14) {
+  top: 94%;
+  left: 42%;
+  animation-delay: -8.54s;
+}
+.embers i:nth-child(15) {
+  top: 39%;
+  left: 59%;
+  animation-delay: -9.15s;
+}
+.embers i:nth-child(16) {
+  top: 80%;
+  left: 76%;
+  animation-delay: -9.76s;
+}
+.embers i:nth-child(17) {
+  top: 25%;
+  left: 93%;
+  animation-delay: -10.37s;
+}
+.embers i:nth-child(18) {
+  top: 66%;
+  left: 12%;
+  animation-delay: -10.98s;
+}
+.embers i:nth-child(19) {
+  top: 11%;
+  left: 29%;
+  animation-delay: -11.59s;
+}
+.embers i:nth-child(20) {
+  top: 52%;
+  left: 46%;
+  animation-delay: -12.2s;
+}
+.embers i:nth-child(21) {
+  top: 93%;
+  left: 63%;
+  animation-delay: -12.81s;
+}
+.embers i:nth-child(22) {
+  top: 38%;
+  left: 80%;
+  animation-delay: -13.42s;
+}

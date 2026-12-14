@@ -1,18 +1,29 @@
 {
   "name": "web2pro",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Soren Rezaee’s personal portfolio",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "preview": "node build.mjs --serve",
+    "test": "node tests/interaction.mjs && node tests/site.mjs",
+    "format": "prettier --write src tests build.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "animate": "^1.0.0",
-    "animate.css": "^4.1.1",
-    "bootstrap": "^5.3.2",
-    "live-server": "^1.2.2"
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/outfit": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.91.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
