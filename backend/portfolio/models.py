@@ -3,6 +3,7 @@
 from pathlib import Path
 from uuid import uuid4
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator, URLValidator
 from django.db import models
@@ -69,7 +70,7 @@ def validate_mp4(file):
     """Check the MP4 container without loading a video into memory."""
     if getattr(file, "_committed", False):
         return
-    check_size(file, 100)
+    check_size(file, settings.MEDIA_VIDEO_LIMIT_MB)
     error = ValidationError("Choose a complete MP4 video.")
     if Path(file.name).suffix.lower() != ".mp4":
         raise error
@@ -196,6 +197,7 @@ class OwnerSetupLink(models.Model):
     key = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     digest = models.CharField(max_length=64)
     expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, editable=False)
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(key=1), name="one_owner_setup")]

@@ -37,6 +37,7 @@ class Command(BaseCommand):
             OwnerSetupLink.objects.update_or_create(key=1, defaults={
                 "digest": setup_digest(token),
                 "expires_at": timezone.now() + timedelta(hours=48),
+                "used_at": None,
             })
             if get_user_model().objects.filter(is_superuser=True).exists():
                 raise CommandError("The owner account already exists.")

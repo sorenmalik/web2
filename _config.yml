@@ -13,3 +13,4 @@ exclude:
   - docs
   - docker-compose.yml
   - deploy
+  - render.yaml

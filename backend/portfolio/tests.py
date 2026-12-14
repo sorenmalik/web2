@@ -1,6 +1,7 @@
 from datetime import timedelta
 from io import StringIO
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
@@ -13,6 +14,7 @@ from django.utils import timezone
 
 from contact.models import Message
 
+from .accounts import setup_digest
 from .models import OwnerSetupLink, Page, Profile, Work
 
 
@@ -133,7 +135,7 @@ class OwnerSetupTests(TestCase):
         self.assertEqual(user.email, self.fields["email"])
         self.assertTrue(user.is_staff and user.is_superuser)
         self.assertTrue(user.check_password(self.password))
-        self.assertFalse(OwnerSetupLink.objects.exists())
+        self.assertIsNotNone(OwnerSetupLink.objects.get().used_at)
 
         self.assertEqual(self.client.post(self.url, {**self.fields, "setup_token": token}).status_code, 400)
         with self.assertRaises(CommandError):
@@ -165,4 +167,28 @@ class OwnerSetupTests(TestCase):
         self.assertEqual(self.client.post(self.url, {**self.fields, "setup_token": previous}).status_code, 400)
         OwnerSetupLink.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
         self.assertEqual(self.client.post(self.url, {**self.fields, "setup_token": current}).status_code, 400)
+        self.assertFalse(get_user_model().objects.exists())
+
+
+    def test_hosted_seed_preserves_the_expiration_on_restart(self):
+        digest = setup_digest("a" * 43)
+        with patch.dict("os.environ", {"OWNER_SETUP_DIGEST": digest}):
+            call_command("seed_owner_link")
+            link = OwnerSetupLink.objects.get()
+            self.assertEqual(link.digest, digest)
+            expired = timezone.now() - timedelta(minutes=1)
+            OwnerSetupLink.objects.update(expires_at=expired)
+            call_command("seed_owner_link")
+        self.assertEqual(OwnerSetupLink.objects.get().expires_at, expired)
+
+    def test_hosted_invite_cannot_be_used_again_after_account_creation(self):
+        token = "a" * 43
+        with patch.dict("os.environ", {"OWNER_SETUP_DIGEST": setup_digest(token)}):
+            call_command("seed_owner_link")
+            response = self.client.post(self.url, {**self.fields, "setup_token": token})
+            self.assertRedirects(response, reverse("admin:login"), fetch_redirect_response=False)
+            get_user_model().objects.filter(username=self.fields["username"]).delete()
+            call_command("seed_owner_link")
+        response = self.client.post(self.url, {**self.fields, "setup_token": token})
+        self.assertEqual(response.status_code, 400)
         self.assertFalse(get_user_model().objects.exists())

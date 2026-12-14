@@ -28,6 +28,21 @@ docker compose -f docker-compose.yml -f deploy/compose.https.yml exec web python
 
 The HTTPS overlay uses Caddy for certificates and redirects. It sets the client IP behind the proxy, enables secure cookies and allows requests from the existing GitHub Pages origin. If you need to restore an existing admin account and messages, transfer the database and uploads privately before issuing a new owner link.
 
+### Render Free and Supabase Free
+
+The Render Blueprint in `render.yaml` provisions one free Docker web service. It uses the Supabase database and bucket, so a Render restart can rebuild the container without losing messages or uploads.
+
+1. Create a free Supabase project. Use the IPv4-compatible **Session pooler** PostgreSQL URI on port 5432 for `DATABASE_URL`. Django creates its tables in the `web2` schema. Keep that schema out of Supabase's exposed Data API schemas. The portfolio reads the database directly from Django.
+2. Create a **private** bucket named `web2-media` and generate S3 credentials for this project. Use the endpoint and region reported by Supabase. Add the endpoint, region, access key and secret in the Render deployment environment, as listed in the Blueprint. The free upload profile limits each video to 47 MiB.
+3. Generate a 32-byte setup token and its SHA-256 digest in a trusted terminal. Store the digest as `OWNER_SETUP_DIGEST` in Render. Keep the original token for the owner setup link. Render generates the Django secret independently.
+
+   ```sh
+   python -c 'import hashlib, secrets; t=secrets.token_urlsafe(32); print("Private token", t); print("Deployment digest", hashlib.sha256(t.encode()).hexdigest())'
+   ```
+
+4. Deploy from the GitHub repository as a Render Blueprint. Once the health check is green, open `https://YOUR_RENDER_HOST/admin/setup/#PRIVATE_TOKEN` to choose the owner account. The invitation is single-use and lasts 48 hours from the first successful seed. After creating the owner, remove the digest from Render's environment. Keep database credentials and storage keys in the hosting settings.
+5. Use the published Render hostname in the GitHub Pages build below. Render Free suspends inactive services. Expect a delay on the first API request while Django starts. The public portfolio keeps its static content available during a startup or backend outage.
+
 ### Connect the existing GitHub Pages site
 
 Verify `https://YOUR_BACKEND/api/health/` and `https://YOUR_BACKEND/api/content/` first. The frontend's exact origin belongs in `CORS_ORIGINS` when you use a different host configuration. Verify the preflight for the form, which needs permission to send JSON.

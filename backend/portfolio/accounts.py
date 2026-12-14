@@ -49,6 +49,7 @@ def setup_digest(token):
 def valid_setup(link, digest):
     return (
         link is not None
+        and link.used_at is None
         and link.expires_at > timezone.now()
         and constant_time_compare(link.digest, digest)
         and not User.objects.filter(is_superuser=True).exists()
@@ -74,7 +75,8 @@ def owner_setup(request):
                         user = form.save(commit=False)
                         user.is_staff = user.is_superuser = True
                         user.save()
-                        link.delete()
+                        link.used_at = timezone.now()
+                        link.save(update_fields=["used_at"])
                         messages.success(request, "Your account is ready. Sign in to the dashboard.")
                         return redirect("admin:login")
                 active_token = ""

@@ -18,4 +18,4 @@ RUN --mount=type=bind,source=backend,target=/source --mount=type=bind,from=ui,so
     runuser -u web2 -- env DJANGO_DEBUG=1 python manage.py collectstatic --noinput
 USER web2
 EXPOSE 8008
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_portfolio && exec gunicorn --bind 0.0.0.0:8008 --workers 2 --timeout 60 --no-control-socket config.wsgi"]
+CMD ["sh", "-c", "python manage.py prepare_database && python manage.py migrate --noinput && python manage.py seed_portfolio && python manage.py seed_owner_link && exec gunicorn --bind 0.0.0.0:${PORT:-8008} --workers ${WEB_CONCURRENCY:-2} --threads 2 --timeout 60 --no-control-socket config.wsgi"]

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Send } from 'lucide-react'
+import { readApi } from './api.js'
 
 const fields = [
   { name: 'name', label: 'Name', maxLength: 100, autoComplete: 'name' },
@@ -21,6 +22,16 @@ export default function ContactForm({ api }) {
     const payload = Object.fromEntries(new FormData(form))
     setState('sending')
     setErrors({})
+    setNotice('Connecting to the contact service…')
+    try {
+      const health = await readApi(api, 'health/')
+      if (health.status !== 'ok') throw Error('Service unavailable')
+    } catch {
+      setNotice('The contact service is unavailable. Your message is still here. Please try again.')
+      setState('ready')
+      return
+    }
+
     setNotice('Sending your message…')
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 15000)

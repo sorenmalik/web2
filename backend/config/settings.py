@@ -1,10 +1,13 @@
 """Settings for the portfolio API, staff dashboard and optional same-origin site."""
 import os
+import re
 from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
+
+from .hosting import deployment_secret, managed_postgres
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATE = BASE_DIR / "var"
@@ -15,10 +18,13 @@ def csv(name, default=""):
 
 
 DEBUG = os.getenv("DJANGO_DEBUG") == "1"
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "") or (get_random_secret_key() if DEBUG else "")
+SECRET_KEY = deployment_secret() or (get_random_secret_key() if DEBUG else "")
 if not DEBUG and len(SECRET_KEY) < 50:
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a private random value of 50+ characters.")
 ALLOWED_HOSTS = csv("ALLOWED_HOSTS", "127.0.0.1,localhost")
+RENDER_HOST = os.getenv("RENDER_EXTERNAL_HOSTNAME", "")
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
 FRONTEND_URL = os.getenv("FRONTEND_URL", "/")
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -64,15 +70,26 @@ TEMPLATES = [{
     ]},
 }]
 
-if os.environ.get("POSTGRES_HOST"):
-    DATABASES = {"default": {
-        "ENGINE": "django.db.backends.postgresql",
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+POSTGRES_SCHEMA = os.getenv("POSTGRES_SCHEMA", "")
+if POSTGRES_SCHEMA and (
+    not re.fullmatch(r"[a-z][a-z0-9_]{0,62}", POSTGRES_SCHEMA)
+    or POSTGRES_SCHEMA.startswith("pg_")
+    or POSTGRES_SCHEMA in {"public", "auth", "storage", "information_schema"}
+):
+    raise ImproperlyConfigured("POSTGRES_SCHEMA must name a private application schema.")
+if DATABASE_URL or os.getenv("POSTGRES_HOST"):
+    connection_fields = managed_postgres(DATABASE_URL) if DATABASE_URL else {
         "NAME": os.getenv("POSTGRES_DB", "web2"),
         "USER": os.getenv("POSTGRES_USER", "web2"),
         "PASSWORD": os.environ["POSTGRES_PASSWORD"],
         "HOST": os.environ["POSTGRES_HOST"],
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
-        "OPTIONS": {"sslmode": os.getenv("POSTGRES_SSLMODE", "prefer")},
+    }
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.postgresql",
+        **connection_fields,
+        "OPTIONS": {"sslmode": os.getenv("POSTGRES_SSLMODE", "require" if DATABASE_URL else "prefer")},
         "CONN_MAX_AGE": 60,
         "CONN_HEALTH_CHECKS": True,
     }}
@@ -82,12 +99,45 @@ elif DEBUG:
         "ENGINE": "django.db.backends.sqlite3", "NAME": STATE / "development.sqlite3",
     }}
 else:
-    raise ImproperlyConfigured("Set POSTGRES_HOST or enable DJANGO_DEBUG for local SQLite only.")
+    raise ImproperlyConfigured("Set DATABASE_URL or POSTGRES_HOST. Enable DJANGO_DEBUG for local SQLite only.")
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/uploads/"
 MEDIA_ROOT = STATE / "uploads"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+MEDIA_S3_ENDPOINT = os.getenv("MEDIA_S3_ENDPOINT")
+MEDIA_VIDEO_LIMIT_MB = 47 if MEDIA_S3_ENDPOINT else 100
+if MEDIA_S3_ENDPOINT:
+    from botocore.config import Config
+
+    storage_options = {
+        "endpoint_url": MEDIA_S3_ENDPOINT,
+        "access_key": os.getenv("MEDIA_S3_ACCESS_KEY_ID"),
+        "secret_key": os.getenv("MEDIA_S3_SECRET_ACCESS_KEY"),
+        "region_name": os.getenv("MEDIA_S3_REGION"),
+        "bucket_name": os.getenv("MEDIA_S3_BUCKET"),
+    }
+    if not all(storage_options.values()) or not MEDIA_S3_ENDPOINT.startswith("https://"):
+        raise ImproperlyConfigured("Set the HTTPS endpoint and all private S3 media settings.")
+    STORAGES["default"] = {
+        "BACKEND": "portfolio.storage.PortfolioObjectStorage",
+        "OPTIONS": {
+            **storage_options,
+            "file_overwrite": False,
+            "default_acl": None,
+            "client_config": Config(
+                signature_version="s3v4",
+                s3={"addressing_style": "path"},
+                # Supabase supports S3 signatures without AWS's optional streaming checksums.
+                request_checksum_calculation="when_required",
+                response_checksum_validation="when_required",
+            ),
+        },
+    }
 FILE_UPLOAD_PERMISSIONS = 0o600
 FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o700
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
@@ -125,11 +175,14 @@ SESSION_COOKIE_SAMESITE = "Strict"
 SESSION_COOKIE_AGE = 3600
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 TRUST_PROXY = os.getenv("TRUST_PROXY") == "1"
-if TRUST_PROXY:
+if TRUST_PROXY or RENDER_HOST:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = os.getenv("HTTPS_ONLY") == "1"
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT or os.getenv("SECURE_COOKIES") == "1"
 CSRF_TRUSTED_ORIGINS = csv("CSRF_TRUSTED_ORIGINS")
+if RENDER_HOST:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
 SECURE_HSTS_SECONDS = 31536000 if SECURE_SSL_REDIRECT else 0
 SECURE_REFERRER_POLICY = "same-origin"
 

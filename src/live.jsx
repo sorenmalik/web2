@@ -3,6 +3,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { Portfolio, snapshot } from './content.js'
 import Home from './home.jsx'
 import Detail from './pages.jsx'
+import { readApi } from './api.js'
 
 const main = document.querySelector('#main')
 const { api, page } = main.dataset
@@ -79,12 +80,7 @@ function LiveContent() {
   const [portfolio, setPortfolio] = useState(snapshot)
   useEffect(() => {
     const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 8000)
-    fetch(api + 'content/', { signal: controller.signal, credentials: 'omit', redirect: 'error' })
-      .then((response) => {
-        if (!response.ok) throw Error('Content unavailable')
-        return response.json()
-      })
+    readApi(api, 'content/', controller.signal)
       .then((data) => {
         const current = normalize(data)
         applyMetadata(current)
@@ -94,7 +90,6 @@ function LiveContent() {
         // Preserve the static website when the CMS is offline.
         main.dataset.content = 'fallback'
       })
-      .finally(() => clearTimeout(timeout))
     return () => controller.abort()
   }, [])
   useEffect(() => {
