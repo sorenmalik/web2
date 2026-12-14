@@ -1,0 +1,293 @@
+@font-face {
+  font-family: Outfit;
+  src: url('body.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Cormorant;
+  src: url('heading.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Signature;
+  src: url('logo.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* Let Django's built-in automatic, light and dark modes set color-scheme. */
+:root, html[data-theme] {
+  --font-family-primary: Outfit, system-ui, sans-serif;
+  --canvas: light-dark(#f0e4df, #100407);
+  --body-bg: light-dark(#fcf2ef, #1d070e);
+  --body-fg: light-dark(#32151e, #fff2ef);
+  --body-loud-color: light-dark(#78132a, #ffd6d6);
+  --body-medium-color: light-dark(#583841, #ecd0d5);
+  --body-quiet-color: light-dark(#684750, #d4afb7);
+  --link-fg: light-dark(#910e2b, #ffa7b7);
+  --link-hover-color: light-dark(#66051a, #ffe5e8);
+  --link-selected-fg: var(--link-hover-color);
+  --darkened-bg: light-dark(#f7e9e4, #250a10);
+  --selected-bg: light-dark(#f4d7d7, #3f1220);
+  --selected-row: light-dark(#f8cccc, #551428);
+  --hairline-color: light-dark(#e4c4c4, #481824);
+  --border-color: light-dark(#d29da6, #723043);
+  --primary: #94233e;
+  --secondary: #660f22;
+  --header-bg: var(--canvas);
+  --header-color: var(--body-fg);
+  --header-link-color: var(--link-fg);
+  --accent: var(--body-loud-color);
+  --breadcrumbs-bg: var(--darkened-bg);
+  --breadcrumbs-fg: var(--body-fg);
+  --breadcrumbs-link-fg: var(--link-fg);
+  --button-bg: #951730;
+  --button-hover-bg: #701026;
+  --default-button-bg: #af1335;
+  --default-button-hover-bg: #880822;
+  --object-tools-bg: var(--button-bg);
+  --object-tools-hover-bg: var(--button-hover-bg);
+}
+body:not(.popup) {
+  background: var(--canvas);
+}
+#header {
+  border-bottom: 1px solid var(--hairline-color);
+}
+#branding {
+  align-items: center;
+}
+#site-name a {
+  font: 400 0.72rem/1.2 Outfit, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#site-name span {
+  font: 2.6rem/1.2 Signature, cursive;
+  text-transform: none;
+  letter-spacing: normal;
+  text-shadow: 0 0 12px #ff415673;
+  padding: 3px 16px 0 8px;
+  border-right: 1px solid var(--border-color);
+}
+#user-tools, #logout-form button {
+  font-size: .82rem;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--link-fg);
+  outline-offset: 2px;
+}
+h1 {
+  font: italic 500 clamp(2.2rem, 4vw, 3.2rem)/1.1 Cormorant, Georgia, serif;
+  color: var(--body-loud-color);
+}
+input[type=submit], .button, .submit-row a.deletelink {
+  border-radius: 24px;
+}
+input[type=submit].default, .login .submit-row input[type=submit] {
+  background: linear-gradient(175deg, #c41d3e, #890626);
+  border: 1px solid #ef6176;
+  box-shadow: inset 0 1px 2px #ffc8d278, 0 0 17px #ff183935;
+}
+input[type=submit]:hover, .button:hover {
+  filter: brightness(1.1);
+}
+.module h2, .module caption, .inline-group h2 {
+  background: linear-gradient(125deg,#641123,#9a243e);
+  font-size: .86rem;
+  letter-spacing: .05em;
+}
+#content-related .module h2 {
+  background: var(--darkened-bg);
+}
+.form-row, #changelist .results, #content-main .module {
+  overflow-wrap: anywhere;
+}
+
+/* The same artwork as the portfolio stays local to the admin. */
+body.login {
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 32px 5%;
+  position: relative;
+  isolation: isolate;
+}
+body.login::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('moon.webp') 27% 28% / min(41vw, 63vh) auto no-repeat,
+    url('sky.webp') 80% center / cover no-repeat;
+  background-blend-mode: screen;
+}
+body.login #container {
+  margin: 0 6% 0 auto;
+  width: min(26rem, 100%);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 22px;
+  border-color: var(--border-color);
+  box-shadow: 0 0 38px #eb21452b, 0 18px 80px #10030777;
+}
+.login #header {
+  padding: 24px 10px 18px;
+}
+.login #content {
+  padding: 14px clamp(16px,4vw,36px) 32px;
+}
+.login .form-row input, .login .form-row select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border-radius: 9px;
+  background: var(--canvas);
+  min-height: 44px;
+}
+.login .submit-row {
+  display: grid;
+  gap: 10px;
+  padding-top: 18px;
+}
+.login .submit-row label, .login #footer {
+  display: none;
+}
+.login .submit-row input[type=submit] {
+  min-height: 44px;
+  font-size: 1rem;
+}
+.login .submit-row input[name=otp_challenge] {
+  background: var(--darkened-bg);
+  color: var(--link-fg);
+  box-shadow: none;
+}
+
+/* Retain Django's model links, add shortcuts and permission checks. */
+.dashboard #content {
+  width: min(92vw, 1200px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 24px;
+  padding: 32px 0;
+}
+.dashboard #content .clear {
+  display: none;
+}
+.dashboard .overview, .dashboard #content > h1 {
+  grid-column: 1 / -1;
+}
+.dashboard .overview h1 {
+  margin-bottom: 22px;
+}
+.dashboard .overview nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(185px, 100%),1fr));
+  gap: 16px;
+}
+.dashboard .overview a {
+  padding: 18px 22px;
+  position: relative;
+  border: 1px solid var(--border-color);
+  border-radius: 17px;
+  background: radial-gradient(ellipse at 100% 0, #e3173822, transparent 70%), var(--body-bg);
+  box-shadow: 0 6px 24px #3504110c;
+}
+.dashboard .overview a::after {
+  position: absolute;
+  top: 14px;
+  right: 20px;
+  content: "\2197";
+  font-size: 1.2rem;
+}
+.dashboard .overview a:hover {
+  border-color: #eb4164;
+  box-shadow: 0 0 18px #eb41643b;
+}
+.dashboard .overview strong {
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 400;
+  display: block;
+  margin-bottom: 8px;
+}
+.dashboard .overview span {
+  color: var(--body-fg);
+  font-size: 1rem;
+}
+.dashboard #content-main {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 18px;
+}
+.dashboard #content-related {
+  margin: 0;
+  width: auto;
+  align-self: start;
+  background: var(--body-bg);
+}
+.dashboard #content-main .module, .dashboard #content-related {
+  overflow: hidden;
+  border: 1px solid var(--hairline-color);
+  border-radius: 15px;
+  margin: 0;
+}
+.dashboard .module table td, .dashboard .module table th {
+  vertical-align: middle;
+  padding: 13px 16px;
+  font-size: .92rem;
+}
+.dashboard .module caption {
+  padding: 12px 16px;
+}
+.dashboard .app-portfolio {
+  order: -2;
+}
+.dashboard .app-contact {
+  order: -1;
+}
+@media (max-width: 850px) {
+  .dashboard #content {
+    grid-template-columns: 1fr;
+  }
+  .dashboard .overview nav {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .dashboard .overview a {
+    padding: 16px 12px;
+  }
+  .dashboard .module table td, .dashboard .module table th {
+    padding: 10px 6px;
+  }
+  .dashboard .overview span {
+    font-size: .87rem;
+  }
+  body.login #container {
+    margin: auto;
+  }
+  body.login::before {
+    background-position: 10% -15vw,center;
+    background-size: 70vw,cover;
+  }
+}
+@media (max-width: 450px) {
+  #site-name a {
+    gap: 8px;
+    font-size: .64rem;
+  }
+  #site-name span {
+    padding-right: 10px;
+    font-size: 2.15rem;
+  }
+}

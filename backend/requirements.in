@@ -1,0 +1,11 @@
+Django>=5.2.10,<5.3
+djangorestframework>=3.16,<4
+django-cors-headers>=4.7,<5
+django-otp>=1.6,<2
+django-axes>=8,<9
+qrcode>=8,<9
+psycopg[binary]>=3.2,<4
+Pillow>=12.1
+pypdf>=6.7
+gunicorn>=23
+whitenoise>=6.9,<7

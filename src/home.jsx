@@ -11,9 +11,11 @@ import {
   Skills,
   Gallery,
 } from './components.jsx'
-import { edits, projects } from './work.js'
+import { Fragment } from 'react'
+import { usePortfolio } from './content.js'
 
 function Hero() {
+  const { profile } = usePortfolio()
   return (
     <section className="hero" aria-label="Introduction">
       <div className="scene">
@@ -32,16 +34,26 @@ function Hero() {
         <p className="hello">
           Hi, I’m <span className="star" />
         </p>
-        <h1>Soren Rezaee</h1>
+        <h1>{profile.name}</h1>
         <p className="titles">
-          Electrical Engineer <b>|</b> Web Developer
-          <br />
-          Video Editor <b>|</b> M.Sc. Student
+          {profile.roles.map((line, i) => (
+            <Fragment key={i}>
+              {i > 0 && <br />}
+              {line.split('|').map((role, j) => (
+                <Fragment key={j}>
+                  {j > 0 && (
+                    <>
+                      {' '}
+                      <b>|</b>{' '}
+                    </>
+                  )}
+                  {role.trim()}
+                </Fragment>
+              ))}
+            </Fragment>
+          ))}
         </p>
-        <p className="bio">
-          I build for the web, edit video and study how devices communicate, from IoT sensors to
-          next-generation networks.
-        </p>
+        <p className="bio">{profile.bio}</p>
         <div className="actions">
           <a className="pill primary" href="#explore">
             Explore My World <span aria-hidden="true">→</span>
@@ -73,6 +85,12 @@ function Hero() {
 }
 
 export default function Home() {
+  const {
+    projects,
+    edits,
+    sections: { about, degrees },
+  } = usePortfolio()
+  const [first, ...rest] = degrees
   return (
     <>
       <Hero />
@@ -80,11 +98,12 @@ export default function Home() {
       <div className="sections">
         <section className="overview" data-reveal="">
           <div>
-            <h2 className="accent">About Me</h2>
-            <p>
-              I’m an electrical engineer and a video editor. In engineering, I’m curious about how
-              signals carry information. In editing, I explore how light and timing tell a story.
-            </p>
+            {about.map(({ title, detail }, i) => (
+              <Fragment key={i}>
+                <h2 className="accent">{title}</h2>
+                <p>{detail}</p>
+              </Fragment>
+            ))}
             <Action to="about">More About Me</Action>
           </div>
           <img src="art/dish.webp" alt="" width="887" height="887" loading="lazy" />
@@ -100,27 +119,38 @@ export default function Home() {
           <Heading to="projects" action="View All Projects">
             Featured Projects
           </Heading>
-          <Gallery type="projects" items={projects} />
+          <Gallery type="projects" items={projects.slice(0, 3)} />
         </section>
         <section data-reveal="">
           <Heading to="editing" action="View All Edits">
             Editing Portfolio
           </Heading>
-          <Gallery type="edits" items={edits} />
+          <Gallery type="edits" items={edits.slice(0, 4)} />
         </section>
         <section className="journey" data-reveal="">
           <Link to="journey" className="glass">
             <h2 className="accent">My Journey</h2>
             <div className="track">
-              <span>
-                B.Sc.<small>Electrical Engineering</small>
-              </span>
-              <span>
-                Control<small>Undergraduate focus</small>
-              </span>
-              <span>
-                M.Sc. Student<small>Telecommunications Systems</small>
-              </span>
+              {first && (
+                <>
+                  <span>
+                    {first.title.split(' in ')[0]}
+                    <small>{first.title.split(' in ')[1]}</small>
+                  </span>
+                  {first.focus && (
+                    <span>
+                      {first.focus}
+                      <small>Undergraduate focus</small>
+                    </span>
+                  )}
+                </>
+              )}
+              {rest.map(({ title, focus }, i) => (
+                <span key={i}>
+                  {title}
+                  <small>{focus}</small>
+                </span>
+              ))}
             </div>
           </Link>
           <Link to="engineering" className="glass landscape">

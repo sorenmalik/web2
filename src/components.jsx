@@ -19,9 +19,10 @@ import {
   Laptop,
   Workflow,
 } from 'lucide-react'
-import { github, pages, university, languages } from './profile.js'
+import { snapshot, usePortfolio } from './content.js'
 
 export function Link({ to, children, ...props }) {
+  const { pages } = usePortfolio()
   return (
     <a href={to + '.html'} {...props}>
       {children ?? pages[to][0]}
@@ -40,21 +41,25 @@ export function Action({ to, children, primary = false }) {
 
 export function CV() {
   return (
-    <a className="pill" href="Soren-Rezaee-CV.pdf" download>
+    <a className="pill" href={usePortfolio().profile.cv} download>
       Download CV <Download />
     </a>
   )
 }
 
 export function GitHub({ label = 'GitHub profile', className }) {
+  const {
+    profile: { github },
+  } = usePortfolio()
+  const handle = new URL(github).pathname.split('/').filter(Boolean)[0] || 'GitHub'
   return (
-    <a href={github} aria-label={label} className={className}>
+    <a href={github} aria-label={className ? undefined : label} className={className}>
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.3-1.29-5.3-5.74 0-1.27.46-2.31 1.2-3.12-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.08 11.08 0 0 1 5.83 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.18c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z" />
       </svg>
       {className && (
         <>
-          @sorenmalik <ArrowUpRight />
+          @{handle} <ArrowUpRight />
         </>
       )}
     </a>
@@ -62,13 +67,18 @@ export function GitHub({ label = 'GitHub profile', className }) {
 }
 
 export function Portrait() {
+  const { profile } = usePortfolio()
   return (
     <img
       className="portrait"
-      src="art/soren.webp"
-      srcSet="art/soren-small.webp 660w, art/soren.webp 1254w"
+      src={profile.portrait}
+      srcSet={
+        profile.portrait === snapshot.profile.portrait
+          ? 'art/soren-small.webp 660w, art/soren.webp 1254w'
+          : undefined
+      }
       sizes="(max-width: 760px) 76vw, (min-width: 1600px) 700px, 45vw"
-      alt="Soren Rezaee"
+      alt={profile.name}
       width="1254"
       height="1254"
       fetchPriority="high"
@@ -77,25 +87,34 @@ export function Portrait() {
 }
 
 export function Facts() {
+  const {
+    profile: { university },
+    sections: { skills, languages, degrees },
+  } = usePortfolio()
+  const degree = degrees.at(-1)
+  const [language] = languages
   return (
     <aside className="glass facts">
       <h2>Quick Facts</h2>
       <Link to="education">
         <GraduationCap />
         <span>
-          M.Sc. Student in Telecommunications Systems<small>{university}</small>
+          {degree && [degree.title, degree.focus].filter(Boolean).join(' in ')}
+          <small>{university}</small>
         </span>
       </Link>
       <Link to="development">
         <CodeXml />
         <span>
-          Programming Languages<small>{languages.join(', ')}</small>
+          Programming Languages<small>{skills.map((skill) => skill.title).join(', ')}</small>
         </span>
       </Link>
-      <Link to="languages">
-        <Languages />
-        English Proficiency — C2
-      </Link>
+      {language && (
+        <Link to="languages">
+          <Languages />
+          {language.title} Proficiency {language.focus && '— ' + language.focus}
+        </Link>
+      )}
       <Link to="editing">
         <Clapperboard />
         Video Editing Portfolio
@@ -113,12 +132,17 @@ const paths = [
   [UserRound, 'about', 'About Me'],
 ]
 export function Shortcuts() {
+  const [language] = usePortfolio().sections.languages
   return (
     <nav aria-label="Explore my world" id="explore" className="shortcuts">
       {paths.map(([Icon, to, label]) => (
         <Link key={to} to={to} className="glass tile">
           <Icon />
-          {label}
+          {to === 'languages'
+            ? language
+              ? language.title + (language.focus ? ' (' + language.focus + ')' : '')
+              : 'Languages'
+            : label}
         </Link>
       ))}
     </nav>
@@ -134,13 +158,18 @@ const areas = [
   [SatelliteDish, 'Telecom', 'engineering'],
 ]
 export function Skills() {
+  const { skills } = usePortfolio().sections
   return (
     <div className="skills">
       <ul className="code-list">
-        {languages.map((name) => (
+        {skills.map(({ title: name, focus, detail }) => (
           <li key={name}>
             <CodeXml />
-            {name}
+            <span>
+              {name}
+              {focus && <small>{focus}</small>}
+              {detail && <small>{detail}</small>}
+            </span>
           </li>
         ))}
       </ul>
@@ -166,10 +195,11 @@ export function Heading({ children, to, action }) {
 }
 
 export function Gallery({ items, type, detailed = false }) {
+  if (!items.length) return <p>No work has been published here yet.</p>
   return (
     <div className={'gallery ' + type + (detailed ? ' detailed' : '')}>
-      {items.map(({ image, title, description, video }) => (
-        <figure key={title}>
+      {items.map(({ image, title, description, video, technologies, url }, index) => (
+        <figure key={index + title}>
           <button
             className="thumb"
             data-image={image}
@@ -183,7 +213,17 @@ export function Gallery({ items, type, detailed = false }) {
             <span>{title}</span>
             <i>{video ? <Play /> : type === 'edits' ? <Expand /> : <ArrowUpRight />}</i>
           </button>
-          {detailed && <figcaption>{description}</figcaption>}
+          {detailed && (
+            <figcaption>
+              {description}
+              {technologies && <small>{technologies}</small>}
+              {url && (
+                <a href={url}>
+                  View project <ArrowUpRight />
+                </a>
+              )}
+            </figcaption>
+          )}
         </figure>
       ))}
     </div>

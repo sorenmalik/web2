@@ -9,3 +9,6 @@ exclude:
   - package.json
   - package-lock.json
   - README.md
+  - backend
+  - docs
+  - docker-compose.yml

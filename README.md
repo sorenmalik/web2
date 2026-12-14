@@ -45,3 +45,7 @@ npm audit
 Tests use Chromium from `CHROMIUM_PATH`, system Chromium on Linux, or a Playwright browser installed via `npx playwright install chromium`. Set `BASE_URL` if the preview is on a different port. Set `SCREENSHOT_DIR` to override the default `../screenshots`.
 
 Playwright exercises keyboard and touch navigation, motion controls, media playback, image dialogs, the CV download and the legacy URL. It checks local links, browser errors and overflow at seven widths. Desktop and mobile runs include axe checks and full-page screenshots. Automated results supplement manual review.
+
+## Backend
+
+Django, PostgreSQL and the staff dashboard run together with Docker Compose. The default GitHub Pages build also runs independently. See [local setup and deployment](docs/backend.md).

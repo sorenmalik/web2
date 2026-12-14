@@ -1,0 +1,186 @@
+{
+  "profile": {
+    "name": "Soren Rezaee",
+    "bio": "I build for the web, edit video and study how devices communicate, from IoT sensors to next-generation networks.",
+    "role_line_1": "Electrical Engineer | Web Developer",
+    "role_line_2": "Video Editor | M.Sc. Student",
+    "github": "https://github.com/sorenmalik",
+    "university": "K. N. Toosi University of Technology"
+  },
+  "pages": {
+    "index": [
+      "Home",
+      "Explore Soren Rezaee’s work in electrical engineering, web development and video editing."
+    ],
+    "about": [
+      "About Me",
+      "I’m Soren Rezaee, an electrical engineer, web developer and video editor. I study telecommunications systems at K. N. Toosi University of Technology."
+    ],
+    "education": [
+      "Education",
+      "My studies in electrical engineering started with control. Today I study how information travels through communication systems."
+    ],
+    "engineering": [
+      "Engineering",
+      "I’m interested in how devices communicate, how networks make decisions and what happens when the signal gets noisy."
+    ],
+    "development": [
+      "Development",
+      "A product card, a storefront and a mobile landing page each ask a different question about how people find what they need."
+    ],
+    "skills": [
+      "Skills",
+      "My work brings together electrical engineering, programming and video editing."
+    ],
+    "projects": [
+      "Projects",
+      "Explore three web designs from my portfolio, from a single product to a full storefront."
+    ],
+    "editing": [
+      "Editing Portfolio",
+      "A motion introduction and three portrait edits exploring light, color and stillness."
+    ],
+    "journey": [
+      "My Journey",
+      "From feedback loops to communication networks, alongside a growing interest in the web and visual storytelling."
+    ],
+    "hobbies": [
+      "Hobbies & Personality",
+      "The creative side of my work comes through in small details. A change in color or a few points of light can shift the mood of a portrait."
+    ],
+    "languages": [
+      "Languages",
+      "My English proficiency is C2 on the Common European Framework of Reference for Languages (CEFR)."
+    ],
+    "contact": [
+      "Contact",
+      "Find me on GitHub to explore my repositories and connect about engineering, development or editing."
+    ]
+  },
+  "sections": {
+    "degrees": [
+      {
+        "title": "B.Sc. in Electrical Engineering",
+        "focus": "Control",
+        "detail": "Control engineering deals with feedback. A system measures its output, compares it with a target and adjusts its next move."
+      },
+      {
+        "title": "M.Sc. Student",
+        "focus": "Telecommunications Systems",
+        "detail": "K. N. Toosi University of Technology"
+      }
+    ],
+    "skills": [
+      {
+        "title": "Python"
+      },
+      {
+        "title": "JavaScript"
+      },
+      {
+        "title": "C++"
+      },
+      {
+        "title": "C#"
+      }
+    ],
+    "research": [
+      {
+        "title": "Artificial Intelligence",
+        "detail": "How can a network learn to predict a surge in traffic before it happens?"
+      },
+      {
+        "title": "Internet of Things",
+        "detail": "How can sensors stay connected while using very little power?"
+      },
+      {
+        "title": "6G & Next-Generation Networks",
+        "detail": "What would it take to keep communication reliable when thousands of devices share a small space?"
+      }
+    ],
+    "journey": [
+      {
+        "focus": "Foundation",
+        "title": "Electrical Engineering",
+        "detail": "My bachelor’s degree focused on control, where feedback helps a system respond to change."
+      },
+      {
+        "focus": "Current studies",
+        "title": "Telecommunications Systems",
+        "detail": "As a master’s student, I’m exploring communication networks, including the possibilities of AI, IoT and 6G."
+      },
+      {
+        "focus": "Alongside my studies",
+        "title": "Web & Video",
+        "detail": "My portfolio brings two kinds of creative work together. One starts with a layout, the other with a frame."
+      }
+    ],
+    "hobbies": [
+      {
+        "title": "Light & imagination",
+        "detail": "Moons keep finding their way into my edits. In one portrait, a violet disk acts as a spotlight. In another, a crescent turns a patch of sky into a place to sit."
+      }
+    ],
+    "languages": [
+      {
+        "title": "English",
+        "focus": "C2",
+        "detail": "At C2, a proficient user can follow complex writing and speech, bring ideas from different sources together and express subtle differences in meaning."
+      }
+    ],
+    "development": [
+      {
+        "title": "Designing for the web",
+        "detail": "In the sneaker card, the shoe is the focal point. Size and color controls sit just below it. On the Digiwood page, several offers compete for attention, so the largest panel sets the starting point."
+      }
+    ],
+    "about": [
+      {
+        "title": "About Me",
+        "detail": "I’m an electrical engineer and a video editor. In engineering, I’m curious about how signals carry information. In editing, I explore how light and timing tell a story."
+      }
+    ]
+  },
+  "work": {
+    "project": [
+      {
+        "title": "Sneaker Product Card",
+        "description": "A single product card pairs a floating sneaker with size buttons, color swatches and a Buy Now action.",
+        "image": "work/sneaker.webp"
+      },
+      {
+        "title": "Digiwood Storefront",
+        "description": "A right-to-left storefront groups illustrated promotions above a row of discounted products with prices in Persian.",
+        "image": "work/storefront.webp"
+      },
+      {
+        "title": "Golestan Mobile Page",
+        "description": "A compact menu leaves room for the Golestan logo and a Persian announcement for the monthly tea prize draw.",
+        "image": "work/golestan.webp"
+      }
+    ],
+    "edit": [
+      {
+        "title": "Portfolio Intro",
+        "description": "Points of light connect across a dark portrait as a greeting appears in Persian, “Hello! I’m Soren.”",
+        "image": "work/intro.webp",
+        "video": "work/intro.mp4"
+      },
+      {
+        "title": "Moonlight",
+        "description": "A violet moon frames a portrait in glasses, with handwritten lyrics across the foreground.",
+        "image": "work/moonlight.webp"
+      },
+      {
+        "title": "Stardust",
+        "description": "Silver flecks catch the light in a dark portrait, with a single red accent on the lips.",
+        "image": "work/stardust.webp"
+      },
+      {
+        "title": "Dreamscape",
+        "description": "A crescent moon, butterflies and soft clouds surround a seated figure in a midnight-blue sky.",
+        "image": "work/dreamscape.webp"
+      }
+    ]
+  }
+}

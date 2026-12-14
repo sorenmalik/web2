@@ -2,3 +2,10 @@ node_modules/
 dist/
 .env*
 .build/
+
+.venv/
+__pycache__/
+*.py[cod]
+backend/var/
+backend/staticfiles/
+!.env.example

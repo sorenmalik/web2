@@ -10,8 +10,9 @@ import {
   Film,
 } from 'lucide-react'
 import { Action, Link, Portrait, Facts, Skills, Gallery, GitHub, CV } from './components.jsx'
-import { pages, degrees, github, languages } from './profile.js'
-import { edits, projects } from './work.js'
+import { Fragment } from 'react'
+import { usePortfolio } from './content.js'
+import ContactForm from './contact.jsx'
 
 function About() {
   return (
@@ -33,6 +34,7 @@ function About() {
 }
 
 function Education() {
+  const { degrees } = usePortfolio().sections
   return (
     <div className="degrees">
       {[...degrees].reverse().map(({ title, focus, detail }) => (
@@ -48,33 +50,28 @@ function Education() {
   )
 }
 
-const research = [
-  [
-    BrainCircuit,
-    'Artificial Intelligence',
-    'How can a network learn to predict a surge in traffic before it happens?',
-  ],
-  [Network, 'Internet of Things', 'How can sensors stay connected while using very little power?'],
-  [
-    RadioTower,
-    '6G & Next-Generation Networks',
-    'What would it take to keep communication reliable when thousands of devices share a small space?',
-  ],
-]
 function Engineering() {
+  const icons = [BrainCircuit, Network, RadioTower]
+  const { research } = usePortfolio().sections
   return (
     <section className="research">
       <div>
         <h2 className="accent">Research Interests</h2>
-        {research.map(([Icon, title, question]) => (
-          <article key={title}>
-            <Icon />
-            <div>
-              <h3>{title}</h3>
-              <p>{question}</p>
-            </div>
-          </article>
-        ))}
+        {research.map(({ title, focus, detail }, i) => {
+          const Icon = icons[i] || RadioTower
+          return (
+            <article key={title}>
+              <Icon />
+              <div>
+                <h3>{title}</h3>
+                <p>
+                  {focus && <small>{focus}</small>}
+                  {detail}
+                </p>
+              </div>
+            </article>
+          )
+        })}
       </div>
       <img src="art/dish.webp" alt="" width="887" height="887" />
     </section>
@@ -82,6 +79,9 @@ function Engineering() {
 }
 
 function Development() {
+  const {
+    sections: { skills, development },
+  } = usePortfolio()
   return (
     <div className="development">
       <div className="glass editor">
@@ -89,21 +89,21 @@ function Development() {
           <CodeXml /> Programming Languages
         </strong>
         <ol>
-          {languages.map((item) => (
+          {skills.map(({ title: item }) => (
             <li key={item}>{item}</li>
           ))}
         </ol>
-        <a href={github + '/web2'}>
+        <a href="https://github.com/sorenmalik/web2">
           View this site on GitHub <ArrowUpRight />
         </a>
       </div>
       <div>
-        <h2 className="accent">Designing for the web</h2>
-        <p>
-          In the sneaker card, the shoe is the focal point. Size and color controls sit just below
-          it. On the Digiwood page, several offers compete for attention, so the largest panel sets
-          the starting point.
-        </p>
+        {development.map(({ title, detail }, i) => (
+          <Fragment key={i}>
+            <h2 className="accent">{title}</h2>
+            <p>{detail}</p>
+          </Fragment>
+        ))}
         <Action to="projects" primary>
           Explore Projects
         </Action>
@@ -134,51 +134,45 @@ function SkillPage() {
 }
 
 function Journey() {
+  const { journey } = usePortfolio().sections
   return (
     <div className="timeline">
-      <article>
-        <small>Foundation</small>
-        <h2>Electrical Engineering</h2>
-        <p>
-          My bachelor’s degree focused on control, where feedback helps a system respond to change.
-        </p>
-        <Action to="education">Education</Action>
-      </article>
-      <article>
-        <small>Current studies</small>
-        <h2>Telecommunications Systems</h2>
-        <p>
-          As a master’s student, I’m exploring communication networks, including the possibilities
-          of AI, IoT and 6G.
-        </p>
-        <Action to="engineering">Engineering</Action>
-      </article>
-      <article>
-        <small>Alongside my studies</small>
-        <h2>Web & Video</h2>
-        <p>
-          My portfolio brings two kinds of creative work together. One starts with a layout, the
-          other with a frame.
-        </p>
-        <div className="actions">
-          <Action to="projects">Web Projects</Action>
-          <Action to="editing">Edits</Action>
-        </div>
-      </article>
+      {journey.map(({ title, focus, detail }, i) => (
+        <article key={i}>
+          <small>{focus}</small>
+          <h2>{title}</h2>
+          <p>{detail}</p>
+          {i === 0 && <Action to="education">Education</Action>}
+          {i === 1 && <Action to="engineering">Engineering</Action>}
+          {i === 2 && (
+            <div className="actions">
+              <Action to="projects">Web Projects</Action>
+              <Action to="editing">Edits</Action>
+            </div>
+          )}
+        </article>
+      ))}
     </div>
   )
 }
 
 function Hobbies() {
+  const {
+    edits,
+    sections: { hobbies },
+  } = usePortfolio()
   return (
     <div className="interests">
       <div className="prints">
-        {edits.slice(1).map(({ title, image, description }) => (
-          <figure key={title}>
-            <img src={image} alt={description} />
-            <figcaption>{title}</figcaption>
-          </figure>
-        ))}
+        {edits
+          .filter((work) => !work.video)
+          .slice(0, 3)
+          .map(({ title, image, description }) => (
+            <figure key={title}>
+              <img src={image} alt={description} />
+              <figcaption>{title}</figcaption>
+            </figure>
+          ))}
       </div>
       <div>
         <h2 className="accent">Light & imagination</h2>
@@ -193,34 +187,41 @@ function Hobbies() {
 }
 
 function LanguagePage() {
-  return (
-    <section className="language glass">
-      <div className="level">C2</div>
+  const { languages } = usePortfolio().sections
+  return languages.map(({ title, focus, detail }, i) => (
+    <section className="language glass" key={i}>
+      {focus && <div className="level">{focus}</div>}
       <div>
         <Languages />
-        <h2>English</h2>
-        <p>
-          At C2, a proficient user can follow complex writing and speech, bring ideas from different
-          sources together and express subtle differences in meaning.
-        </p>
-        <a
-          className="pill"
-          href="https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions"
-        >
-          <BookOpen /> CEFR levels <ArrowUpRight />
-        </a>
+        <h2>{title}</h2>
+        <p>{detail}</p>
+        {focus && /^[ABC][12]$/.test(focus) && (
+          <a
+            className="pill"
+            href="https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions"
+          >
+            <BookOpen /> CEFR levels <ArrowUpRight />
+          </a>
+        )}
       </div>
     </section>
-  )
+  ))
 }
 
-function Contact() {
+function Contact({ api }) {
+  const { socials } = usePortfolio()
   return (
     <div className="contact-panel">
       <div className="actions">
-        <GitHub className="pill primary" label="Visit @sorenmalik on GitHub" />
+        <GitHub className="pill primary" />
         <CV />
+        {socials.map(({ title, url }, i) => (
+          <a key={i} href={url} className="pill">
+            {title} <ArrowUpRight />
+          </a>
+        ))}
       </div>
+      {api && <ContactForm api={api} />}
       <img src="art/moon.webp" alt="" />
     </div>
   )
@@ -236,11 +237,12 @@ const views = {
   hobbies: Hobbies,
   languages: LanguagePage,
   contact: Contact,
-  projects: () => <Gallery type="projects" items={projects} detailed />,
-  editing: () => <Gallery type="edits" items={edits} detailed />,
+  projects: () => <Gallery type="projects" items={usePortfolio().projects} detailed />,
+  editing: () => <Gallery type="edits" items={usePortfolio().edits} detailed />,
 }
 
-export default function Detail({ id }) {
+export default function Detail({ id, api }) {
+  const { pages } = usePortfolio()
   const [title, description] = pages[id]
   const View = views[id]
   return (
@@ -252,7 +254,7 @@ export default function Detail({ id }) {
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
-      <View />
+      <View api={api} />
     </div>
   )
 }

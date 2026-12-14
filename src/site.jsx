@@ -1,4 +1,4 @@
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { ArrowUp, Menu, X, Moon, Sun, Pause, Play, ChevronDown } from 'lucide-react'
 import Home from './home.jsx'
 import Detail from './pages.jsx'
@@ -91,7 +91,13 @@ function Footer() {
   )
 }
 
-function Site({ id, base }) {
+function Site({ id, base, api }) {
+  const origin = api && !api.startsWith('/') ? new URL(api).origin : null
+  const policy = origin
+    ? 'connect-src ' + origin + "; img-src 'self' " + origin + "; media-src 'self' " + origin
+    : api
+      ? "connect-src 'self'"
+      : "connect-src 'none'"
   const home = id === 'index'
   const gallery = home || ['projects', 'editing'].includes(id)
   const [name, description] = pages[id]
@@ -106,7 +112,9 @@ function Site({ id, base }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
           httpEquiv="Content-Security-Policy"
-          content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; connect-src 'none'"
+          content={
+            "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; " + policy
+          }
         />
         <title>{title}</title>
         <meta name="description" content={description} />
@@ -131,6 +139,7 @@ function Site({ id, base }) {
         <link rel="preload" href="fonts/heading.woff2" as="font" crossOrigin="anonymous" />
         <script src="theme.js"></script>
         <link rel="stylesheet" href="main.css" />
+        {api && <script src="live.js" defer></script>}
         <script src="client.js" defer></script>
         {gallery && <script src="gallery.js" defer></script>}
       </head>
@@ -139,8 +148,8 @@ function Site({ id, base }) {
           Skip to content
         </a>
         <Header id={id} />
-        <main id="main" tabIndex="-1">
-          {home ? <Home /> : <Detail id={id} />}
+        <main id="main" tabIndex="-1" data-page={api ? id : undefined} data-api={api}>
+          {home ? <Home /> : <Detail id={id} api={api} />}
         </main>
         <Footer />
         {gallery && <Viewer />}
@@ -149,13 +158,14 @@ function Site({ id, base }) {
   )
 }
 
-export function renderPages(base) {
+export function renderPages(base, api) {
+  const render = api ? renderToString : renderToStaticMarkup
   if (base && !/^https?:\/\/.+\/$/.test(base))
     throw Error('SITE_URL must be an absolute HTTP(S) URL ending in /')
   return Object.fromEntries(
     Object.keys(pages).map((id) => [
       id + '.html',
-      '<!doctype html>' + renderToStaticMarkup(<Site id={id} base={base} />),
+      '<!doctype html>' + render(<Site id={id} base={base} api={api} />),
     ]),
   )
 }
