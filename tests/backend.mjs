@@ -23,6 +23,29 @@ const browser = await chromium.launch({
     (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
 })
 
+async function checkSignIn(page) {
+  await page.goto(new URL('/admin/', base).href)
+  assert.equal(new URL(page.url()).pathname, '/admin/login/')
+  await page.getByRole('heading', { name: 'Sign in' }).waitFor()
+  const fields = page.locator('#login-form input:not([type="hidden"], [type="submit"])')
+  assert.deepEqual(await fields.evaluateAll((inputs) => inputs.map((input) => input.name)), [
+    'username',
+    'password',
+  ])
+  const portrait = page.locator('.auth-portrait img')
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1440, 960],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await portrait.evaluate((img) => img.decode())
+    assert.ok(await portrait.isVisible())
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+}
+
 async function checkGallery(page) {
   const card = page.locator('.thumb:not([data-video]), .thumb[data-video=""]').first()
   await card.click()
@@ -80,7 +103,8 @@ try {
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
     if (message.type() !== 'error') return
-    if (offline && message.location().url === content && message.text().includes('net::ERR_')) return
+    if (offline && message.location().url === content && message.text().includes('net::ERR_'))
+      return
     errors.push(`${page.url()} ${message.text()}`)
   })
   page.on('response', (response) => {
@@ -91,6 +115,8 @@ try {
     const message = request.failure()?.errorText
     if (message !== 'net::ERR_ABORTED') errors.push(`${message} ${request.url()}`)
   })
+
+  await checkSignIn(page)
 
   const routes = Object.keys(pages)
   assert.equal(routes.length, 12)
@@ -111,7 +137,9 @@ try {
   await page.locator('#main[data-content="fallback"] h1').waitFor()
   await checkGallery(page)
   assert.deepEqual(errors, [])
-  console.log('All 12 live pages, hydrated gallery, local mobile submission and fallback passed')
+  console.log(
+    'Responsive sign-in, all 12 live pages, gallery, mobile submission and fallback passed',
+  )
 } finally {
   await browser.close()
 }

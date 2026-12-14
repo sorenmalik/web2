@@ -5,6 +5,7 @@ from django.urls import path
 from django.views.decorators.http import require_safe
 
 from contact.views import contact
+from portfolio.accounts import owner_setup
 from portfolio.content import content
 from portfolio.media import uploaded_file
 
@@ -17,6 +18,7 @@ def health(request):
 
 
 urlpatterns = [
+    path("admin/setup/", owner_setup, name="owner-setup"),
     path("admin/", admin.site.urls),
     path("api/health/", health, name="health"),
     path("api/content/", content, name="content"),

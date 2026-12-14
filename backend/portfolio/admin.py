@@ -1,10 +1,13 @@
 """Portfolio editor and a permission-aware inbox overview."""
 
 from django.contrib import admin
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin
 from django.urls import reverse
 
 from contact.models import Message
 
+from .accounts import StaffCreationForm
 from .models import Entry, Page, Profile, SocialLink, Work
 
 admin.site.site_header = "Soren · Portfolio"
@@ -119,3 +122,18 @@ class MessageAdmin(admin.ModelAdmin):
     def _set_read(self, request, queryset, value):
         count = queryset.exclude(is_read=value).update(is_read=value)
         self.message_user(request, f"Updated {count} messages.")
+
+
+User = get_user_model()
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class PortfolioUserAdmin(UserAdmin):
+    add_form = StaffCreationForm
+    add_fieldsets = (
+        (None, {
+            "classes": ("wide",),
+            "fields": ("username", "email", "usable_password", "password1", "password2"),
+        }),
+    )

@@ -1,0 +1,23 @@
+{% extends "portfolio/auth.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <script src="{% static 'portfolio/owner-setup.js' %}" defer></script>
+{% endblock %}
+
+{% block content_title %}<h1>{{ title }}</h1>{% endblock %}
+
+{% block content %}
+  {% if setup_error %}<p class="errornote" role="alert">{{ setup_error }}</p>{% endif %}
+  <p id="setup-help"{% if setup_token %} hidden{% endif %}>Open your private setup link to continue.</p>
+  <form id="owner-setup" action="{% url 'owner-setup' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="setup_token" value="{{ setup_token }}">
+    <fieldset{% if not setup_token %} disabled hidden{% endif %}>
+      {{ form.as_div }}
+      <div class="submit-row"><input type="submit" value="Create account"></div>
+    </fieldset>
+  </form>
+  <p class="auth-secondary"><a href="{% url 'admin:login' %}">Back to sign in</a></p>
+{% endblock %}

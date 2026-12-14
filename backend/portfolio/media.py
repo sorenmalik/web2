@@ -14,7 +14,7 @@ def can_access(request, name):
     if Profile.objects.filter(Q(portrait=name) | Q(cv=name)).exists():
         return True
     items = Work.objects.filter(Q(image=name) | Q(video=name))
-    if request.user.is_staff and request.user.is_verified() and request.user.has_perm("portfolio.view_work"):
+    if request.user.is_active and request.user.is_staff and request.user.has_perm("portfolio.view_work"):
         return items.exists()
     return items.filter(published=True).exists()
 

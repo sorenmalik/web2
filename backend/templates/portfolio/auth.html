@@ -1,0 +1,26 @@
+{% extends "admin/login.html" %}
+{% load static %}
+
+{% block bodyclass %}{{ block.super }} portfolio-auth{% endblock %}
+
+{% block footer %}
+  {% if site_url %}<a href="{{ site_url }}">View portfolio</a>{% endif %}
+{% endblock %}
+
+{% block extrabody %}
+  <figure class="auth-portrait">
+    {% if portrait_url %}
+      <img src="{{ portrait_url }}" alt="{{ portrait_name }}" fetchpriority="high">
+    {% else %}
+      <img
+        src="{% static 'portfolio/soren-small.webp' %}"
+        srcset="{% static 'portfolio/soren-small.webp' %} 660w, {% static 'portfolio/soren.webp' %} 1254w"
+        sizes="(max-width: 720px) 400px, 50vw"
+        alt="{{ portrait_name }}"
+        width="1254"
+        height="1254"
+        fetchpriority="high"
+      >
+    {% endif %}
+  </figure>
+{% endblock %}

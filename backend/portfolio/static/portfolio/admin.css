@@ -110,65 +110,153 @@ input[type=submit]:hover, .button:hover {
   overflow-wrap: anywhere;
 }
 
-/* The same artwork as the portfolio stays local to the admin. */
-body.login {
+/* Keep the portrait visible beside the form and above it on narrow screens. */
+body.login.portfolio-auth {
+  --sky-veil: light-dark(#f0e4dfdc, #1004073d);
+  --portrait-glow: light-dark(#a21e4229, #ea173952);
+  min-height: 100vh;
   min-height: 100dvh;
-  display: grid;
-  align-items: center;
   box-sizing: border-box;
-  padding: 32px 5%;
+  display: grid;
+  grid-template-areas: "portrait panel";
+  grid-template-columns: minmax(0, 43rem) minmax(18rem, 26rem);
+  justify-content: center;
+  align-items: center;
+  gap: clamp(16px, 4vw, 64px);
+  padding: clamp(24px, 4vw, 64px);
   position: relative;
   isolation: isolate;
 }
-body.login::before {
+body.login.portfolio-auth::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url('moon.webp') 27% 28% / min(41vw, 63vh) auto no-repeat,
-    url('sky.webp') 80% center / cover no-repeat;
-  background-blend-mode: screen;
+  background: linear-gradient(var(--sky-veil), var(--canvas)),
+    url('sky.webp') 65% center / cover no-repeat;
 }
-body.login #container {
-  margin: 0 6% 0 auto;
-  width: min(26rem, 100%);
+.auth-portrait {
+  grid-area: portrait;
+  width: 100%;
+  height: min(50vw, 79vh, 43rem);
+  min-height: 300px;
+  isolation: isolate;
+  margin: 0;
+  position: relative;
+  background: radial-gradient(ellipse at 48% 45%, var(--portrait-glow), transparent 66%);
+}
+.auth-portrait::before {
+  content: "";
+  position: absolute;
+  width: min(70%, 29rem);
+  aspect-ratio: 1;
+  top: 3%;
+  left: 0;
+  z-index: -1;
+  background: url('moon.webp') center / contain no-repeat;
+  mask-image: radial-gradient(closest-side at 49% 48%, #000 81%, transparent 100%);
+  filter: drop-shadow(0 0 1.6rem #e31b4280);
+}
+.auth-portrait img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 65% bottom;
+  mask-image: linear-gradient(#000 76%, transparent);
+}
+body.login.portfolio-auth #container {
+  grid-area: panel;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
+  min-height: auto;
   box-sizing: border-box;
   border-radius: 22px;
   border-color: var(--border-color);
-  box-shadow: 0 0 38px #eb21452b, 0 18px 80px #10030777;
+  box-shadow: 0 0 38px #eb21452b, 0 18px 80px #10030744;
 }
 .login #header {
-  padding: 24px 10px 18px;
+  padding: 20px 10px 16px;
 }
 .login #content {
-  padding: 14px clamp(16px,4vw,36px) 32px;
+  padding: 22px clamp(16px, 4vw, 32px) 12px;
 }
-.login .form-row input, .login .form-row select {
+.login h1 {
+  margin-block: 0 0.5em;
+}
+.login .form-row input,
+#owner-setup input:not([type=hidden], [type=submit]) {
   box-sizing: border-box;
   width: 100%;
-  padding: 8px;
+  padding: 8px 12px;
   border-radius: 9px;
   background: var(--canvas);
   min-height: 44px;
+}
+#owner-setup fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+#owner-setup label {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+#owner-setup .helptext {
+  display: block;
+  color: var(--body-medium-color);
+  font-size: .79rem;
+}
+.login #footer, .auth-secondary {
+  padding: 0 clamp(16px, 4vw, 32px) 22px;
+  text-align: center;
+}
+.auth-secondary {
+  padding: 12px 0 0;
 }
 .login .submit-row {
   display: grid;
   gap: 10px;
   padding-top: 18px;
 }
-.login .submit-row label, .login #footer {
-  display: none;
-}
 .login .submit-row input[type=submit] {
   min-height: 44px;
   font-size: 1rem;
 }
-.login .submit-row input[name=otp_challenge] {
-  background: var(--darkened-bg);
-  color: var(--link-fg);
-  box-shadow: none;
+@media (max-width: 720px), (max-width: 900px) and (orientation: portrait) {
+  body.login.portfolio-auth {
+    grid-template-areas: "portrait" "panel";
+    grid-template-columns: minmax(0, 26rem);
+    align-content: center;
+    gap: 0;
+    padding: 14px clamp(16px, 4vw, 24px) 28px;
+  }
+  .auth-portrait {
+    height: clamp(205px, 65vw, 350px);
+    min-height: 0;
+  }
+  .auth-portrait img {
+    object-position: center bottom;
+  }
+  .auth-portrait::before {
+    width: min(56%, 13rem);
+    left: 12%;
+    top: 2%;
+  }
+  .login #content {
+    padding-top: 16px;
+  }
+  .login #header {
+    padding-block: 9px;
+  }
 }
 
 /* Retain Django's model links, add shortcuts and permission checks. */
@@ -206,8 +294,11 @@ body.login #container {
   position: absolute;
   top: 14px;
   right: 20px;
-  content: "\2197";
-  font-size: 1.2rem;
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
 }
 .dashboard .overview a:hover {
   border-color: #eb4164;
@@ -272,13 +363,6 @@ body.login #container {
   }
   .dashboard .overview span {
     font-size: .87rem;
-  }
-  body.login #container {
-    margin: auto;
-  }
-  body.login::before {
-    background-position: 10% -15vw,center;
-    background-size: 70vw,cover;
   }
 }
 @media (max-width: 450px) {

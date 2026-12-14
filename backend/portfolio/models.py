@@ -188,3 +188,14 @@ class Work(OrderedContent):
 
 class SocialLink(OrderedContent):
     url = models.URLField(validators=[web_url])
+
+
+class OwnerSetupLink(models.Model):
+    """The current invitation for initial owner enrollment."""
+
+    key = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    digest = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(key=1), name="one_owner_setup")]
