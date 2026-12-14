@@ -110,8 +110,12 @@ STORAGES = {
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 MEDIA_S3_ENDPOINT = os.getenv("MEDIA_S3_ENDPOINT")
-MEDIA_VIDEO_LIMIT_MB = 47 if MEDIA_S3_ENDPOINT else 100
-if MEDIA_S3_ENDPOINT:
+MEDIA_DATABASE_STORAGE = os.getenv("MEDIA_DATABASE_STORAGE") == "1"
+MEDIA_DATABASE_QUOTA = int(os.getenv("MEDIA_DATABASE_QUOTA", str(250 * 1024 * 1024)))
+MEDIA_VIDEO_LIMIT_MB = 47 if MEDIA_S3_ENDPOINT or MEDIA_DATABASE_STORAGE else 100
+if MEDIA_DATABASE_STORAGE:
+    STORAGES["default"] = {"BACKEND": "portfolio.storage.PortfolioDatabaseStorage"}
+elif MEDIA_S3_ENDPOINT:
     from botocore.config import Config
 
     storage_options = {

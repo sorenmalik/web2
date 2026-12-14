@@ -10,7 +10,7 @@ from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_safe
 
 from .models import Profile, Work
-from .storage import PortfolioObjectStorage
+from .storage import PortfolioDatabaseStorage, PortfolioObjectStorage
 
 
 MEDIA_TYPES = {
@@ -76,6 +76,12 @@ def local_response(name, extension, range_header):
     )
 
 
+def stream_object(result, status, content_type):
+    if "Parts" in result:
+        return StreamingHttpResponse(result["Parts"], status=status, content_type=content_type)
+    return FileResponse(result["Body"], status=status, content_type=content_type)
+
+
 def object_response(request, name, extension, range_header):
     # Let the object store read a requested video range instead of downloading
     # the full object to the web service's ephemeral disk.
@@ -94,17 +100,20 @@ def object_response(request, name, extension, range_header):
             result = read(name, byte_range=f"bytes={start}-{end}")
             expected_range = f"bytes {start}-{end}/{size}"
             if result.get("ContentRange") != expected_range:
-                result["Body"].close()
+                if "Body" in result:
+                    result["Body"].close()
                 return HttpResponse(status=502)
-            response = FileResponse(result["Body"], status=206, content_type=content_type)
+            response = stream_object(result, 206, content_type)
             response["Content-Range"] = expected_range
         else:
             result = read(name)
-            response = FileResponse(result["Body"], content_type=content_type)
+            response = stream_object(result, 200, content_type)
     except ClientError as error:
         if error.response["Error"]["Code"] in {"404", "NoSuchKey", "NotFound"}:
             raise Http404 from None
         return HttpResponse(status=503)
+    except FileNotFoundError:
+        raise Http404 from None
     except BotoCoreError:
         return HttpResponse(status=503)
     response["Content-Length"] = str(result["ContentLength"])
@@ -123,7 +132,7 @@ def uploaded_file(request, name):
     range_header = (
         request.headers.get("Range") if extension == ".mp4" and request.method == "GET" else None
     )
-    if isinstance(default_storage, PortfolioObjectStorage):
+    if isinstance(default_storage, (PortfolioDatabaseStorage, PortfolioObjectStorage)):
         response = object_response(request, name, extension, range_header)
     else:
         response = local_response(name, extension, range_header)

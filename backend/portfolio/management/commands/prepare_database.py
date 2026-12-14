@@ -13,4 +13,6 @@ class Command(BaseCommand):
         if connection.vendor != "postgresql":
             raise CommandError("A private PostgreSQL schema requires a PostgreSQL connection.")
         with connection.cursor() as cursor:
-            cursor.execute(f"CREATE SCHEMA IF NOT EXISTS {connection.ops.quote_name(schema)}")
+            cursor.execute("SELECT to_regnamespace(%s)", [schema])
+            if cursor.fetchone()[0] is None:
+                cursor.execute(f"CREATE SCHEMA IF NOT EXISTS {connection.ops.quote_name(schema)}")

@@ -30,18 +30,13 @@ The HTTPS overlay uses Caddy for certificates and redirects. It sets the client 
 
 ### Render Free and Supabase Free
 
-The Render Blueprint in `render.yaml` provisions one free Docker web service. It uses the Supabase database and bucket, so a Render restart can rebuild the container without losing messages or uploads.
+The Render Blueprint in `render.yaml` creates one free Docker web service. Site data and uploads persist in a private Supabase PostgreSQL schema across Render restarts. The database-backed upload store has a 250 MiB cap, within the database's free-tier quota. The standard Docker Compose setup still uses its existing uploads volume.
 
-1. Create a free Supabase project. Use the IPv4-compatible **Session pooler** PostgreSQL URI on port 5432 for `DATABASE_URL`. Django creates its tables in the `web2` schema. Keep that schema out of Supabase's exposed Data API schemas. The portfolio reads the database directly from Django.
-2. Create a **private** bucket named `web2-media` and generate S3 credentials for this project. Use the endpoint and region reported by Supabase. Add the endpoint, region, access key and secret in the Render deployment environment, as listed in the Blueprint. The free upload profile limits each video to 47 MiB.
-3. Generate a 32-byte setup token and its SHA-256 digest in a trusted terminal. Store the digest as `OWNER_SETUP_DIGEST` in Render. Keep the original token for the owner setup link. Render generates the Django secret independently.
+1. Create a free Supabase project and grant a restricted database login usage and create privileges on the private `web2` schema. Keep that schema out of the Data API's exposed schemas. Set `DATABASE_URL` in Render to the Session pooler connection URI for that login.
+2. Generate a private owner setup token and its SHA-256 digest. Store only the digest as `OWNER_SETUP_DIGEST` in Render. After startup, open `https://YOUR_RENDER_HOST/admin/setup/#PRIVATE_TOKEN` to choose the owner's credentials. The link lasts 48 hours and can be used once.
+3. Deploy on Render Free from the GitHub repository. Once health and the public API are verified, connect GitHub Pages using the actual backend URL below. First requests on Render Free can take longer after inactivity.
 
-   ```sh
-   python -c 'import hashlib, secrets; t=secrets.token_urlsafe(32); print("Private token", t); print("Deployment digest", hashlib.sha256(t.encode()).hexdigest())'
-   ```
-
-4. Deploy from the GitHub repository as a Render Blueprint. Once the health check is green, open `https://YOUR_RENDER_HOST/admin/setup/#PRIVATE_TOKEN` to choose the owner account. The invitation is single-use and lasts 48 hours from the first successful seed. After creating the owner, remove the digest from Render's environment. Keep database credentials and storage keys in the hosting settings.
-5. Use the published Render hostname in the GitHub Pages build below. Render Free suspends inactive services. Expect a delay on the first API request while Django starts. The public portfolio keeps its static content available during a startup or backend outage.
+To use a separately provisioned private S3 bucket, set `MEDIA_DATABASE_STORAGE=0` and configure `MEDIA_S3_ENDPOINT`, `MEDIA_S3_REGION`, `MEDIA_S3_BUCKET`, `MEDIA_S3_ACCESS_KEY_ID` and `MEDIA_S3_SECRET_ACCESS_KEY` through the host's secret settings. Transfer existing uploads before changing storage.
 
 ### Connect the existing GitHub Pages site
 

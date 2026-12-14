@@ -17,16 +17,8 @@ services:
         value: web2
       - key: POSTGRES_SSLMODE
         value: require
-      - key: MEDIA_S3_ENDPOINT
-        sync: false
-      - key: MEDIA_S3_REGION
-        sync: false
-      - key: MEDIA_S3_ACCESS_KEY_ID
-        sync: false
-      - key: MEDIA_S3_SECRET_ACCESS_KEY
-        sync: false
-      - key: MEDIA_S3_BUCKET
-        value: web2-media
+      - key: MEDIA_DATABASE_STORAGE
+        value: "1"
       - key: OWNER_SETUP_DIGEST
         sync: false
       - key: CORS_ORIGINS

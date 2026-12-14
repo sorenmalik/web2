@@ -22,6 +22,10 @@ def upload_path(instance, filename):
 def check_size(file, limit_mb):
     if not 0 < file.size <= limit_mb * 1024 * 1024:
         raise ValidationError(f"Choose a nonempty file up to {limit_mb} MB.")
+    if settings.MEDIA_DATABASE_STORAGE:
+        used = StoredMedia.objects.aggregate(total=models.Sum("size", default=0))["total"]
+        if used + file.size > settings.MEDIA_DATABASE_QUOTA:
+            raise ValidationError("There is not enough room left for this upload.")
 
 
 def validate_image(file):
@@ -201,3 +205,17 @@ class OwnerSetupLink(models.Model):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(key=1), name="one_owner_setup")]
+
+
+class StoredMedia(models.Model):
+    name = models.CharField(max_length=100, primary_key=True)
+    size = models.PositiveBigIntegerField()
+
+
+class MediaPart(models.Model):
+    media = models.ForeignKey(StoredMedia, on_delete=models.CASCADE)
+    order = models.PositiveIntegerField()
+    content = models.BinaryField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["media", "order"], name="unique_media_part")]
