@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Visit http://127.0.0.1:3000/ and refresh after changes. The development command rebuilds on changes in `src/` or `public/`. Set `PORT` to choose another port.
+Visit http://127.0.0.1:3000/ and refresh after changes. The development command rebuilds on changes in `src/` or the static assets. Set `PORT` to choose another port.
 
 ## Production build
 
@@ -20,14 +20,16 @@ npm run build
 npm run preview
 ```
 
-Serve only `dist/`. Both commands generate that directory from source. Pass the confirmed public URL, including its trailing slash, as `SITE_URL` when building for publication. For example, `SITE_URL=https://example.com/web2/ npm run build` generates canonical links and absolute Open Graph URLs under that path. Local builds use relative assets and omit canonical links. The old `second.html` address forwards to About Me.
+For other hosting providers, serve the generated `dist/` directory. Local builds use relative assets and omit canonical links.
+
+The GitHub Pages site at https://sorenmalik.github.io/web2/ publishes the root of `main`. Run `npm run pages` after editing the source and include the generated HTML, CSS, JS and font files in the commit. The command uses the Pages URL for canonical links and social metadata. Override it with `SITE_URL` including its trailing slash if the public address changes. The old `second.html` address forwards to About Me.
 
 ## Content and design
 
 - Edit the profile, page names and summaries in `src/profile.js`. Project and editing entries live in `src/work.js`. Keep these modules as the boundary for future data sources. Validate any dynamic URLs before rendering them and keep credentials out of public assets.
 - Shared markup lives in `src/components.jsx` and `src/site.jsx`. The home composition and detailed layouts are in `src/home.jsx` and `src/pages.jsx`.
-- Styles are grouped by purpose in `src/styles/`. The moon, portrait and sky use independent image layers. The moon button controls motion and stores only a local display preference. The OS reduced-motion preference is honored on load.
-- Original images, video and fonts remain in `media/` and `fonts/` outside the build. Optimized work samples are in `public/work/`. The transparent portrait is an AI-assisted edit of the supplied photo. The sky, moon and radio dish are generated illustrations. The downloadable CV and social preview are static files in `public/` and should be reviewed when details change.
+- Styles are grouped by purpose in `src/styles/`. The moon, portrait and sky use independent image layers. The sun and moon switch changes the palette across pages. The separate pause button controls motion. Both preferences are stored locally. The OS reduced-motion preference is honored on load.
+- Original images, video and fonts remain in `media/` and `fonts/` outside the build. Optimized work samples are in `work/`. The transparent portrait is an AI-assisted edit of the supplied photo. The sky, moon and radio dish are generated illustrations. The downloadable CV and social preview are static files (`Soren-Rezaee-CV.pdf` and `art/share.jpg`) and should be reviewed when details change.
 - Fontsource licenses ship with the local web fonts. Icons are rendered from Lucide React during the build.
 
 ## Verification
@@ -36,6 +38,7 @@ With the preview running, use another terminal.
 
 ```sh
 npm test
+THEME=light SCREENSHOT_DIR=../screenshots-light node tests/site.mjs
 npm audit
 ```
 

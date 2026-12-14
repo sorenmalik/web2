@@ -9,6 +9,20 @@ const browser = await chromium.launch({
     (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
 })
 const errors = []
+
+async function checkTheme(page, expected, initial = false) {
+  const state = await page.evaluate(() => ({
+    theme: document.documentElement.dataset.theme || 'dark',
+    saved: localStorage.getItem('theme'),
+  }))
+  assert.equal(state.theme, expected)
+  if (!initial) assert.equal(state.saved, expected)
+  assert.equal(
+    await page.locator('.theme').getAttribute('aria-pressed'),
+    String(expected === 'light'),
+  )
+}
+
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   page.setDefaultTimeout(6500)
@@ -17,6 +31,7 @@ try {
   })
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(base.href)
+  await checkTheme(page, 'dark', true)
   await page.waitForFunction(() => document.querySelector('.moon img').getAnimations().length > 0)
   await page.waitForFunction(
     () => document.querySelector('.moon img').getAnimations()[0]?.playState === 'finished',
@@ -28,7 +43,10 @@ try {
   await page.locator('[data-reveal].visible').first().waitFor()
   await page.locator('.motion').click()
   assert.equal(await page.locator('.motion').getAttribute('aria-pressed'), 'true')
+  await page.locator('.theme').click()
+  await checkTheme(page, 'light')
   await page.reload()
+  await checkTheme(page, 'light')
   assert.equal(await page.locator('.motion').getAttribute('aria-pressed'), 'true')
   for (const card of await page.locator('.thumb').all()) {
     await card.click()
@@ -52,14 +70,20 @@ try {
   await page.locator('summary').click()
   await page.locator('details a[href="journey.html"]').click()
   await page.waitForURL('**/journey.html')
+  await checkTheme(page, 'light')
   await page.setViewportSize({ width: 375, height: 667 })
+  await page.locator('.theme').click()
+  await checkTheme(page, 'dark')
   await page.locator('.menu').click()
   await page.locator('#navigation a[href="engineering.html"]').click()
   await page.waitForURL('**/engineering.html')
+  await checkTheme(page, 'dark')
   await page.goto(new URL('second.html', base).href)
   await page.waitForURL('**/about.html')
   assert.deepEqual(errors, [])
-  console.log('Motion, pause preference, gallery, playback, keyboard, download and menus passed')
+  console.log(
+    'Motion, pause preference, theme, gallery, playback, keyboard, download and menus passed',
+  )
 } finally {
   await browser.close()
 }

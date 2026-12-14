@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { ArrowUp, Menu, X, Moon, Pause, ChevronDown } from 'lucide-react'
+import { ArrowUp, Menu, X, Moon, Sun, Pause, Play, ChevronDown } from 'lucide-react'
 import Home from './home.jsx'
 import Detail from './pages.jsx'
 import { Link, Viewer } from './components.jsx'
@@ -49,17 +49,28 @@ function Header({ id }) {
           {['engineering', 'development', 'journey', 'hobbies', 'languages'].map((to) => item(to))}
         </div>
       </nav>
-      <button
-        className="motion"
-        aria-label="Pause animations"
-        aria-pressed="false"
-        title="Pause animations"
-      >
-        <span>
-          <Moon />
+      <div className="preferences">
+        <button
+          className="motion"
+          aria-label="Pause animations"
+          aria-pressed="false"
+          title="Pause animations"
+        >
           <Pause />
-        </span>
-      </button>
+          <Play />
+        </button>
+        <button
+          className="theme"
+          aria-label="Day mode"
+          aria-pressed="false"
+          title="Switch to day mode"
+        >
+          <span>
+            <Moon />
+            <Sun />
+          </span>
+        </button>
+      </div>
     </header>
   )
 }
@@ -118,6 +129,7 @@ function Site({ id, base }) {
         )}
         <link rel="icon" href="icon.svg" />
         <link rel="preload" href="fonts/heading.woff2" as="font" crossOrigin="anonymous" />
+        <script src="theme.js"></script>
         <link rel="stylesheet" href="main.css" />
         <script src="client.js" defer></script>
         {gallery && <script src="gallery.js" defer></script>}

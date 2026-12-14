@@ -2,6 +2,10 @@ import { build, context } from 'esbuild'
 import { cp, mkdir, writeFile, rename, rm } from 'node:fs/promises'
 import { watch } from 'node:fs'
 
+const pagesBuild = process.argv.includes('--pages')
+const siteUrl =
+  process.env.SITE_URL || (pagesBuild ? 'https://sorenmalik.github.io/web2/' : undefined)
+const assets = ['art', 'work', 'Soren-Rezaee-CV.pdf', 'icon.svg', 'second.html']
 const output = 'dist'
 const staging = '.build'
 const fonts = {
@@ -23,15 +27,16 @@ async function generate() {
       outfile: staging + '/site.mjs',
     }),
     build({
-      entryPoints: ['src/styles/main.css', 'src/client.js', 'src/gallery.js'],
+      entryPoints: ['src/styles/main.css', 'src/theme.js', 'src/client.js', 'src/gallery.js'],
       bundle: true,
       minify: true,
       outdir: staging,
       entryNames: '[name]',
       target: 'es2020',
+      supported: { nesting: false },
       external: ['./fonts/*', './art/*'],
     }),
-    cp('public', staging, { recursive: true }),
+    ...assets.map((file) => cp(file, staging + '/' + file, { recursive: true })),
     ...Object.entries(fonts).map(async ([name, file]) => {
       const [family, variant] = file.split('/')
       const base = 'node_modules/@fontsource/' + family
@@ -44,13 +49,25 @@ async function generate() {
   ])
   const { renderPages } = await import('./.build/site.mjs?' + Date.now())
   // Render in Node, then omit the server bundle from the published directory.
-  const pages = renderPages(process.env.SITE_URL)
+  const pages = renderPages(siteUrl)
   await Promise.all(
     Object.entries(pages).map(([file, html]) => writeFile(staging + '/' + file, html)),
   )
   await rm(staging + '/site.mjs')
   await rm(output, { recursive: true, force: true })
   await rename(staging, output)
+  if (pagesBuild) {
+    // Keep the existing main:/ Pages source and the original font archive intact.
+    const files = [
+      ...Object.keys(pages),
+      'fonts',
+      'main.css',
+      'client.js',
+      'theme.js',
+      'gallery.js',
+    ]
+    await Promise.all(files.map((file) => cp(output + '/' + file, file, { recursive: true })))
+  }
   console.log('Built ' + Object.keys(pages).length + ' pages in dist/')
 }
 
@@ -67,7 +84,7 @@ if (dev || process.argv.includes('--serve')) {
   if (dev) {
     let timer,
       task = Promise.resolve()
-    for (const dir of ['src', 'public'])
+    for (const dir of ['src', ...assets])
       watch(dir, { recursive: true }, () => {
         clearTimeout(timer)
         timer = setTimeout(() => {

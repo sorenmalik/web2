@@ -9,7 +9,8 @@
     "dev": "node build.mjs --watch",
     "preview": "node build.mjs --serve",
     "test": "node tests/interaction.mjs && node tests/site.mjs",
-    "format": "prettier --write src tests build.mjs"
+    "format": "prettier --write src tests build.mjs",
+    "pages": "node build.mjs --pages"
   },
   "engines": {
     "node": ">=22"

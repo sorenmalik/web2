@@ -38,9 +38,9 @@ header {
 #navigation {
   display: flex;
   align-items: center;
-  gap: clamp(20px, 3.25vw, 60px);
+  gap: clamp(20px, 3vw, 60px);
   font-size: clamp(15px, 1.25vw, 20px);
-  margin-right: 4vw;
+  margin-right: 1vw;
 }
 #navigation a,
 summary {
@@ -127,18 +127,35 @@ details div {
 .motion svg + svg {
   display: none;
 }
-.motion {
-  height: 44px;
-  width: 62px;
+.preferences {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.preferences button {
   display: grid;
   place-items: center;
+  height: 44px;
 }
-.motion span {
+.motion {
+  width: 40px;
+}
+.motion svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.motion:hover {
+  color: var(--pink);
+}
+.theme {
+  width: 60px;
+}
+.theme span {
   width: 100%;
   height: 31px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   border: 1px solid #c86c73;
   background: #1f050b;
   box-shadow:
@@ -147,22 +164,25 @@ details div {
   border-radius: 30px;
   padding: 3px 5px;
 }
-.motion svg {
-  fill: #fff4ef;
+.theme svg {
+  width: 20px;
+  height: 20px;
   filter: drop-shadow(0 0 5px #ff182f);
-  width: 21px;
-  height: 21px;
 }
-.motion:hover span {
+.theme svg:first-child {
+  margin-left: auto;
+  fill: currentColor;
+}
+.theme:hover span {
   border-color: #ffbabe;
 }
-.paused .motion span {
-  justify-content: flex-start;
-}
+.theme svg + svg,
+[data-theme='light'] .theme svg:first-child,
 .paused .motion svg:first-child,
 .menu[aria-expanded='true'] svg:first-child {
   display: none;
 }
+[data-theme='light'] .theme svg + svg,
 .paused .motion svg + svg,
 .menu[aria-expanded='true'] svg + svg {
   display: block;
@@ -225,16 +245,19 @@ dialog button:hover {
     width: 28px;
     height: 28px;
   }
-  .motion {
+  .preferences {
     margin-left: auto;
+    gap: 0;
+  }
+  .theme {
     width: 50px;
   }
-  .motion span {
-    height: 26px;
+  .theme span {
+    height: 27px;
   }
-  .motion svg {
-    width: 18px;
+  .theme svg {
     height: 18px;
+    width: 18px;
   }
   #navigation.open {
     display: grid;

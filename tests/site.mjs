@@ -6,6 +6,8 @@ import { AxeBuilder } from '@axe-core/playwright'
 
 const base = new URL(process.env.BASE_URL || 'http://localhost:3000/')
 const output = resolve(process.env.SCREENSHOT_DIR || '../screenshots')
+const theme = process.env.THEME || 'dark'
+if (!['light', 'dark'].includes(theme)) throw new Error('THEME must be light or dark')
 const routes = [
   'index',
   'about',
@@ -104,6 +106,13 @@ async function visit(mode, viewports) {
     viewport: { width, height },
     reducedMotion: 'reduce',
     hasTouch: mode === 'mobile',
+    storageState: {
+      cookies: [],
+      origins:
+        theme === 'light'
+          ? [{ origin: base.origin, localStorage: [{ name: 'theme', value: theme }] }]
+          : [],
+    },
   })
   const page = await context.newPage()
   page.setDefaultTimeout(6000)
@@ -120,13 +129,22 @@ async function visit(mode, viewports) {
   })
 
   for (const route of routes) {
-    const label = `${route} (${mode})`
+    const label = `${route} (${mode}, ${theme})`
     try {
       await page.setViewportSize({ width, height })
       const url = new URL(route + '.html', base)
       const response = await page.goto(url.href)
       if (!response.ok()) throw new Error(`HTTP ${response.status()}`)
       await page.locator('main h1').waitFor()
+      const toggle = page.locator('.theme')
+      const active = await page.evaluate(() => document.documentElement.dataset.theme || 'dark')
+      if (active !== theme) problems.add(`${label} unexpected theme ${active}`)
+      if (
+        !(await toggle.isVisible()) ||
+        (await toggle.getAttribute('aria-pressed')) !== String(theme === 'light')
+      ) {
+        problems.add(`${label} missing theme switch or incorrect pressed state`)
+      }
       await capture(page, route, mode)
       const links = await page.evaluate(() => ({
         ids: [...document.querySelectorAll('[id]')].map((el) => el.id),

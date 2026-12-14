@@ -1,0 +1,11 @@
+# The existing Pages site serves the root of main. Publish only the static portfolio.
+exclude:
+  - src
+  - tests
+  - media
+  - node_modules
+  - dist
+  - build.mjs
+  - package.json
+  - package-lock.json
+  - README.md
