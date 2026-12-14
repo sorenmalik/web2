@@ -17,9 +17,31 @@ Compose runs migrations and imports the portfolio on the first start. Later star
 
 ## Deploy
 
-For a deployment on one domain, place the stack behind an HTTPS reverse proxy. Keep the container port bound to loopback, set `ALLOWED_HOSTS` to the site hostname, and set `HTTPS_ONLY=1` and `TRUST_PROXY=1`. Configure the proxy to overwrite `X-Forwarded-Proto` with the verified scheme and `X-Real-IP` with the verified client address. Allow request bodies up to 110 MiB for the admin and configure timeouts to accommodate uploads. Use `create_owner_link --origin https://YOUR_BACKEND` to create the first account on the actual host. Run `docker compose exec web python manage.py check --deploy` and review the domain's subdomain HSTS and preload policy.
+### Public Linux host
 
-For a separate frontend, configure its exact HTTPS origin in the backend's `CORS_ORIGINS` and its full site URL in `FRONTEND_URL`. Build with `API_BASE_URL=https://YOUR_BACKEND/api/ npm run pages` to publish the connected site through GitHub Pages. Builds without `API_BASE_URL` run independently.
+Use a Linux host with Docker Compose 2.24 or newer. Point a hostname at that host and allow inbound HTTP and HTTPS on ports 80 and 443. Keep the database and application ports on the Docker network. Generate the server's own `.env` credentials and set `BACKEND_HOST` to the hostname without a scheme.
+
+```sh
+docker compose -f docker-compose.yml -f deploy/compose.https.yml up -d --build --wait
+docker compose -f docker-compose.yml -f deploy/compose.https.yml exec web python manage.py create_owner_link --origin https://YOUR_BACKEND
+```
+
+The HTTPS overlay uses Caddy for certificates and redirects. It sets the client IP behind the proxy, enables secure cookies and allows requests from the existing GitHub Pages origin. If you need to restore an existing admin account and messages, transfer the database and uploads privately before issuing a new owner link.
+
+### Connect the existing GitHub Pages site
+
+Verify `https://YOUR_BACKEND/api/health/` and `https://YOUR_BACKEND/api/content/` first. The frontend's exact origin belongs in `CORS_ORIGINS` when you use a different host configuration. Verify the preflight for the form, which needs permission to send JSON.
+
+```sh
+curl --fail --silent --show-error --include -X OPTIONS \
+  -H 'Origin: https://sorenmalik.github.io' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: content-type' \
+  https://YOUR_BACKEND/api/contact/
+API_BASE_URL=https://YOUR_BACKEND/api/ npm run pages
+```
+
+Check the allowed origin and POST method in the preflight response. Commit the generated root HTML and bundles to `main`, which is the Pages publishing source. Later profile edits and uploads use the live backend. Builds without `API_BASE_URL` run independently.
 
 Leaving `CONTACT_NOTIFY_TO` empty disables email. To enable Resend or another SMTP provider, configure the recipient, SMTP host, port, user, password and verified sender address. If delivery fails, the inbox retains the message. Schedule `python manage.py retry_contact_notifications --limit 50` as needed.
 

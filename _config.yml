@@ -12,3 +12,4 @@ exclude:
   - backend
   - docs
   - docker-compose.yml
+  - deploy

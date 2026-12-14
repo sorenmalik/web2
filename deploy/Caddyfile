@@ -1,0 +1,5 @@
+{$BACKEND_HOST} {
+    reverse_proxy web:8008 {
+        header_up X-Real-IP {remote_host}
+    }
+}

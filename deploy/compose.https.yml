@@ -1,0 +1,32 @@
+# Apply with: docker compose -f docker-compose.yml -f deploy/compose.https.yml up -d --build --wait
+services:
+  web:
+    ports: !reset []
+    environment:
+      ALLOWED_HOSTS: "${BACKEND_HOST:?Set BACKEND_HOST to the public Django hostname}"
+      CSRF_TRUSTED_ORIGINS: "https://${BACKEND_HOST}"
+      CORS_ORIGINS: "https://sorenmalik.github.io"
+      FRONTEND_URL: "https://sorenmalik.github.io/web2/"
+      HTTPS_ONLY: "1"
+      TRUST_PROXY: "1"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      BACKEND_HOST: "${BACKEND_HOST:?Set BACKEND_HOST to the public Django hostname}"
+      NO_PROXY: "web,localhost,127.0.0.1"
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - caddy_config:/config
+
+volumes:
+  tls:
+  caddy_config:
