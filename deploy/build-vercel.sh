@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 # Vercel needs a flat requirements file; prevent its copy from drifting.
-cmp requirements.txt backend/requirements.txt
+python3 -c 'from pathlib import Path; assert Path("requirements.txt").read_bytes() == Path("backend/requirements.txt").read_bytes(), "Dependency locks must match"'
 # Vercel's Python is externally managed. Keep build dependencies isolated.
 build_env=$(mktemp -d /tmp/web2-build.XXXXXX)
 trap 'rm -rf "$build_env"' EXIT
