@@ -241,7 +241,7 @@ dialog button:hover {
     margin-right: 1vw;
   }
 }
-@media (max-width: 960px) {
+@media (max-width: 1200px) {
   #navigation,
   details {
     display: none;

@@ -2,7 +2,7 @@ const root = document.documentElement
 const menu = document.querySelector('.menu')
 const navigation = document.querySelector('#navigation')
 const life = navigation.querySelector('details')
-const compact = matchMedia('(max-width: 960px)')
+const compact = matchMedia('(max-width: 1200px)')
 
 function setMenu(open) {
   menu.setAttribute('aria-expanded', String(open))
