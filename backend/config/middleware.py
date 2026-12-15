@@ -23,7 +23,7 @@ class RequestBoundary:
         except ValueError:
             return HttpResponseBadRequest()
         response = self.get_response(request)
-        if request.path.startswith("/admin/"):
+        if request.path.startswith(("/admin/", "/account/")):
             response["Content-Security-Policy"] = (
                 "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
                 "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"

@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark light">
+  <title>{{ title }} | Soren Rezaee</title>
+  <link rel="icon" href="{% static 'portfolio/icon.svg' %}">
+  <link rel="stylesheet" href="{% static 'portfolio/visitor-auth.css' %}">
+</head>
+<body>
+  <main class="auth-layout">
+    <section class="auth-card">
+      <a class="brand" href="/">Soren <small>Personal Portfolio</small></a>
+      <h1>{{ title }}</h1>
+      {% if mode == 'account' %}
+        <p>Welcome, {{ request.user.username }}.</p>
+        <p>Your account is ready. Explore the portfolio or get in touch.</p>
+        <form method="post" action="{% url 'visitor-logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+      {% else %}
+        {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="form-errors" role="alert">{{ field.errors }}</div>{% endif %}
+            {% if mode == 'register' and field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+          {% endfor %}
+          <button type="submit">{% if mode == 'register' %}Create account{% else %}Sign in{% endif %}</button>
+        </form>
+        {% if mode == 'register' %}<p>Already have an account? <a href="{% url 'visitor-login' %}">Sign in</a></p>
+        {% else %}<p>New here? <a href="{% url 'visitor-register' %}">Create an account</a></p>{% endif %}
+      {% endif %}
+      <a class="back" href="/">← Back to portfolio</a>
+    </section>
+    <figure class="auth-photo"><img src="{% static 'portfolio/soren.webp' %}" alt="Soren Rezaee"></figure>
+  </main>
+</body>
+</html>
