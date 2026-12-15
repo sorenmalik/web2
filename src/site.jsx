@@ -45,6 +45,9 @@ function Header({ id }) {
           </div>
         </details>
         {item('contact')}
+        <a className="account-link" href="https://web2-sorenmalik.vercel.app/admin/login/">
+          Sign in
+        </a>
         <div className="extra">
           {['engineering', 'development', 'journey', 'hobbies', 'languages'].map((to) => item(to))}
         </div>
@@ -83,6 +86,7 @@ function Footer() {
         {Object.keys(pages).map((to) => (
           <Link to={to} key={to} />
         ))}
+        <a href="https://web2-sorenmalik.vercel.app/admin/login/">Sign in</a>
       </nav>
       <a href="#top" aria-label="Back to top">
         <ArrowUp />

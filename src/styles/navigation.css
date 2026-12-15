@@ -38,9 +38,21 @@ header {
 #navigation {
   display: flex;
   align-items: center;
-  gap: clamp(20px, 3vw, 60px);
+  gap: clamp(14px, 2vw, 44px);
   font-size: clamp(15px, 1.25vw, 20px);
   margin-right: 1vw;
+}
+#navigation .account-link {
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  padding: 0 18px;
+  white-space: nowrap;
+  color: var(--light);
+  background: #73122522;
+}
+#navigation .account-link:hover {
+  border-color: var(--pink);
+  box-shadow: 0 0 16px #f52c4c55;
 }
 #navigation a,
 summary {
