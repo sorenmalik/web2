@@ -1,0 +1,15 @@
+node_modules/
+.venv/
+.git/
+.env*
+!.env.example
+.vercel/
+backend/var/
+backend/staticfiles/
+**/__pycache__/
+**/*.pyc
+media/
+fonts/
+dist/
+.build/
+tests/

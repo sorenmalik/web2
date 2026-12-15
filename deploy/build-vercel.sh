@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+python3 -m pip install --disable-pip-version-check -r backend/requirements.txt
+API_BASE_URL="${API_BASE_URL:-/api/}" SITE_URL="https://${VERCEL_PROJECT_PRODUCTION_URL:?Production hostname required}/" npm run build
+DJANGO_DEBUG=1 python3 backend/manage.py collectstatic --noinput
+cp -R backend/staticfiles dist/static
+# Production data is never migrated by preview builds or at request time.
+if [ "${VERCEL_ENV:-}" = production ]; then
+    python3 backend/manage.py deploy_database
+fi

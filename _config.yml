@@ -13,4 +13,7 @@ exclude:
   - docs
   - docker-compose.yml
   - deploy
-  - render.yaml
+  - api
+  - vercel.json
+  - requirements.txt
+  - .python-version

@@ -10,13 +10,13 @@ class RequestBoundary:
 
     def __call__(self, request):
         request.get_host()
-        if settings.TRUST_PROXY:
+        if settings.TRUST_PROXY or settings.VERCEL:
             # Only enable behind an isolated proxy that overwrites these headers.
             try:
                 request.META["REMOTE_ADDR"] = str(ip_address(request.headers["X-Real-IP"]))
             except (ValueError, KeyError):
                 return HttpResponseBadRequest()
-        limit = 64 * 1024 if request.path.startswith("/api/") else 110 * 1024 * 1024
+        limit = 64 * 1024 if request.path.startswith("/api/") else (4 if settings.VERCEL else 110) * 1024 * 1024
         try:
             if int(request.META.get("CONTENT_LENGTH") or 0) > limit:
                 return JsonResponse({"detail": "Request too large."}, status=413)

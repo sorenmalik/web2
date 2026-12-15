@@ -20,6 +20,8 @@ def upload_path(instance, filename):
 
 
 def check_size(file, limit_mb):
+    if settings.MEDIA_UPLOAD_LIMIT_MB:
+        limit_mb = min(limit_mb, settings.MEDIA_UPLOAD_LIMIT_MB)
     if not 0 < file.size <= limit_mb * 1024 * 1024:
         raise ValidationError(f"Choose a nonempty file up to {limit_mb} MB.")
     if settings.MEDIA_DATABASE_STORAGE:

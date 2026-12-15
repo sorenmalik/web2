@@ -1,6 +1,6 @@
 # Soren Rezaee · web2
 
-This portfolio generates 12 independent HTML pages with React at build time. The browser loads local assets, CSS and small JavaScript modules for navigation and motion. Only the home and gallery pages load the media viewer. There is no database or server runtime.
+This portfolio generates 12 independent HTML pages with React at build time. The browser loads local assets, CSS and small JavaScript modules for navigation and motion. Only the home and gallery pages load the media viewer. A Django backend provides the staff dashboard, contact inbox and editable content, persisted in Supabase PostgreSQL. Static-only builds remain available.
 
 ## Local development
 
@@ -48,4 +48,4 @@ Playwright exercises keyboard and touch navigation, motion controls, media playb
 
 ## Backend
 
-Django, PostgreSQL and the staff dashboard run together with Docker Compose. The default GitHub Pages build also runs independently. See [local setup and deployment](docs/backend.md).
+Vercel Hobby serves the frontend from its CDN and Django as a Python Function. Supabase stores the data and small uploads. A Dockerfile for Hugging Face Spaces supports larger video uploads. Django and PostgreSQL also run locally with Docker Compose. The default GitHub Pages build also runs independently. See [local setup and deployment](docs/backend.md).

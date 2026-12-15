@@ -22,9 +22,10 @@ SECRET_KEY = deployment_secret() or (get_random_secret_key() if DEBUG else "")
 if not DEBUG and len(SECRET_KEY) < 50:
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a private random value of 50+ characters.")
 ALLOWED_HOSTS = csv("ALLOWED_HOSTS", "127.0.0.1,localhost")
-RENDER_HOST = os.getenv("RENDER_EXTERNAL_HOSTNAME", "")
-if RENDER_HOST:
-    ALLOWED_HOSTS.append(RENDER_HOST)
+VERCEL = os.getenv("VERCEL") == "1"
+for host in (os.getenv("VERCEL_URL"), os.getenv("VERCEL_PROJECT_PRODUCTION_URL")):
+    if VERCEL and host:
+        ALLOWED_HOSTS.append(host)
 FRONTEND_URL = os.getenv("FRONTEND_URL", "/")
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -90,7 +91,7 @@ if DATABASE_URL or os.getenv("POSTGRES_HOST"):
         "ENGINE": "django.db.backends.postgresql",
         **connection_fields,
         "OPTIONS": {"sslmode": os.getenv("POSTGRES_SSLMODE", "require" if DATABASE_URL else "prefer")},
-        "CONN_MAX_AGE": 60,
+        "CONN_MAX_AGE": 0 if VERCEL else 60,
         "CONN_HEALTH_CHECKS": True,
     }}
 elif DEBUG:
@@ -112,7 +113,8 @@ STORAGES = {
 MEDIA_S3_ENDPOINT = os.getenv("MEDIA_S3_ENDPOINT")
 MEDIA_DATABASE_STORAGE = os.getenv("MEDIA_DATABASE_STORAGE") == "1"
 MEDIA_DATABASE_QUOTA = int(os.getenv("MEDIA_DATABASE_QUOTA", str(250 * 1024 * 1024)))
-MEDIA_VIDEO_LIMIT_MB = 47 if MEDIA_S3_ENDPOINT or MEDIA_DATABASE_STORAGE else 100
+MEDIA_UPLOAD_LIMIT_MB = 3 if VERCEL else None
+MEDIA_VIDEO_LIMIT_MB = 3 if VERCEL else (47 if MEDIA_S3_ENDPOINT or MEDIA_DATABASE_STORAGE else 100)
 if MEDIA_DATABASE_STORAGE:
     STORAGES["default"] = {"BACKEND": "portfolio.storage.PortfolioDatabaseStorage"}
 elif MEDIA_S3_ENDPOINT:
@@ -179,14 +181,13 @@ SESSION_COOKIE_SAMESITE = "Strict"
 SESSION_COOKIE_AGE = 3600
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 TRUST_PROXY = os.getenv("TRUST_PROXY") == "1"
-if TRUST_PROXY or RENDER_HOST:
+if TRUST_PROXY or VERCEL or os.getenv("SECURE_PROXY_HTTPS") == "1":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = os.getenv("HTTPS_ONLY") == "1"
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT or os.getenv("SECURE_COOKIES") == "1"
 CSRF_TRUSTED_ORIGINS = csv("CSRF_TRUSTED_ORIGINS")
-if RENDER_HOST:
-    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
-    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
+if VERCEL:
+    CSRF_TRUSTED_ORIGINS.extend(f"https://{host}" for host in ALLOWED_HOSTS if host.endswith(".vercel.app"))
 SECURE_HSTS_SECONDS = 31536000 if SECURE_SSL_REDIRECT else 0
 SECURE_REFERRER_POLICY = "same-origin"
 

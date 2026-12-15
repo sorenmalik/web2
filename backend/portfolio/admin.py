@@ -1,5 +1,7 @@
 """Portfolio editor and a permission-aware inbox overview."""
 
+from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
@@ -38,8 +40,20 @@ def dashboard_cards(site, request):
     return cards
 
 
+class UploadAdmin(admin.ModelAdmin):
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if field and isinstance(field, forms.FileField) and settings.MEDIA_UPLOAD_LIMIT_MB:
+            field.help_text = "Up to 3 MB per file and 4 MB total per save. Use a hosted video link for larger videos."
+            field.widget.attrs["data-upload-limit"] = settings.MEDIA_UPLOAD_LIMIT_MB * 1024 * 1024
+        return field
+
+    class Media:
+        js = ["portfolio/upload-limits.js"]
+
+
 @admin.register(Profile)
-class ProfileAdmin(admin.ModelAdmin):
+class ProfileAdmin(UploadAdmin):
     list_display = ("name", "university")
     fieldsets = (
         ("Introduction", {"fields": ("name", "role_line_1", "role_line_2", "bio")}),
@@ -81,7 +95,7 @@ class EntryAdmin(OrderedContentAdmin):
 
 
 @admin.register(Work)
-class WorkAdmin(OrderedContentAdmin):
+class WorkAdmin(OrderedContentAdmin, UploadAdmin):
     list_display = ("title", "kind", "position", "published")
     list_filter = ("kind", "published")
     search_fields = ("title", "description", "technologies")

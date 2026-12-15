@@ -9,3 +9,5 @@ __pycache__/
 backend/var/
 backend/staticfiles/
 !.env.example
+
+.vercel/
